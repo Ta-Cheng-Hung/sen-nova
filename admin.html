@@ -53,7 +53,7 @@ button{cursor:pointer}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）
-const API = "https://script.google.com/macros/s/AKfycbz2nLz_tuJ4XaU70u5J7IywDa3vS1vI3oxVrNX0i_dOYJp2l8_pawpfhaaIIlPS8DUI/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
+const API = "https://script.google.com/macros/s/AKfycbwU04daWQ9RMB_sasiNkbWytQgPx2w5fb0kjnnjioBo1K9jMdn1FoZyZn1XzhndrqjQ/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
 </script>
 <script>
 let apiUrl = API || localStorage.getItem("api") || "";
@@ -212,7 +212,7 @@ $("closeWin").onclick = () => {
 (async () => { if (ADMIN_LIFF_ID && window.liff){ try{ await liff.init({liffId: ADMIN_LIFF_ID}); }catch(e){ console.error("LIFF 初始化失敗", e); } } })();
 $("go").onclick = async () => {
   if (!apiUrl){ apiUrl = $("api").value.trim(); try{ localStorage.setItem("api", apiUrl); }catch(e){} }
-  key = $("key").value; sessionStorage.setItem("k", key);
+  key = $("key").value.trim(); sessionStorage.setItem("k", key);
   if (!await load()) sessionStorage.removeItem("k");
 };
 $("key").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
