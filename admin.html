@@ -30,6 +30,7 @@ button{cursor:pointer}
 .st a{flex:1;min-width:90px;padding:9px;border-radius:8px;border:1px solid var(--brand);color:var(--brand);text-align:center;text-decoration:none}
 .hint{color:var(--sub);padding:20px 0;text-align:center}
 #msg.err{color:#d33;font-weight:700;white-space:pre-line;word-break:break-all}
+#msg{white-space:pre-line}
 .kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:12px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
 .k b{display:block;font-size:1.2rem;color:var(--brand)}.k span{font-size:.8rem;color:var(--sub)}
@@ -53,9 +54,10 @@ button{cursor:pointer}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）
-const API = "https://script.google.com/macros/s/AKfycbybzw-6_2v1RvFZIK4dt_aAi89Y5xD3Ygc7gnoChulWz5Nbjzyg-g-qKhG_iBnjogQf/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
+const API = "https://script.google.com/macros/s/AKfycbyNSuLPnB-18NjlLH82U-BkAq72dqyK1WUosB_HMlqgMnycOCJq1Jl6Fn0628M8n25n/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
 </script>
 <script>
+const PAGE_VER = "2026-12-06";
 let apiUrl = API || localStorage.getItem("api") || "";
 const $ = id => document.getElementById(id);
 const FIELDS = [["接單","待接單","已接單"],["繳費","未繳費","已繳費"],["出貨","未出貨","已出貨"]];
@@ -72,7 +74,9 @@ async function load(){
   $("msg").textContent = "載入中…";
   try{
     const r = await call({action:"list"});
-    if (!r.ok){ $("msg").className = "hint err"; $("msg").textContent = r.error === "auth" ? "密碼錯誤" : "讀取失敗：" + (r.error || "未知錯誤"); return false; }
+    if (!r.ok){ $("msg").className = "hint err"; $("msg").textContent = r.error === "auth" ? "密碼錯誤" : "讀取失敗：" + (r.error || "未知錯誤");
+      if (r.error === "auth"){ let v = "?"; try{ v = (await (await fetch(apiUrl)).json()).ver || "舊版（無版本）"; }catch(x){} $("msg").textContent += "\n管理頁 " + PAGE_VER + "｜伺服器 " + v + "｜網址結尾 …" + apiUrl.slice(-8) + "｜輸入 " + key.length + " 字"; }
+      return false; }
     $("msg").className = "hint";
     orders = r.rows.reverse();
     lines = r.lines || []; lineMap = {};
