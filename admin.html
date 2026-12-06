@@ -43,6 +43,64 @@ button{cursor:pointer}
 <body>
 <div class="wrap">
   <div class="hd"><h1>訂單管理 <small id="ver" style="font-size:.7rem;color:var(--sub);font-weight:400"></small></h1><button class="chip" id="closeWin">✕ 關閉</button></div>
+  <div style="font-size:.8rem;color:var(--sub);margin:-4px 0 10px">訂貨後 7 天內取貨（例假日除外）</div>
+  <div id="login" class="bar"><input id="api" placeholder="Apps Script 網址（只需輸入一次）" hidden style="flex-basis:100%"><input id="key" type="password" placeholder="管理密碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="chip" id="eye" type="button">顯示</button><button class="chip" id="go">登入</button></div>
+  <div id="app" hidden>
+    <div class="bar" id="chips"></div>
+    <div class="bar" id="cchips"></div>
+    <div id="list"></div>
+  </div>
+  <div class="hint" id="msg"></div>
+</div>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）
+const API = "<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>訂單管理</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--sub:#6b7487;--line:#e3e6ec;--brand:#2b4de0;--ok:#0a8f4a}
+@media (prefers-color-scheme:dark){:root{--bg:#14171f;--card:#1e222c;--ink:#eef0f5;--sub:#9aa3b5;--line:#2e3441;--brand:#7d93ff;--ok:#3ed081}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:820px;margin:auto;padding:16px}
+h1{font-size:1.2rem;margin:0}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+input,button{font:inherit}
+input{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.o{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--sub)}
+.items{white-space:pre-line;margin:8px 0;font-weight:600}
+.info{font-size:.92rem;margin:2px 0}
+.tot{color:var(--brand);font-weight:700}
+.st{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.st button{flex:1;min-width:90px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--sub)}
+.st button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.st a{flex:1;min-width:90px;padding:9px;border-radius:8px;border:1px solid var(--brand);color:var(--brand);text-align:center;text-decoration:none}
+.hint{color:var(--sub);padding:20px 0;text-align:center}
+#msg.err{color:#d33;font-weight:700;white-space:pre-line;word-break:break-all}
+#msg{white-space:pre-line}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:12px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.k b{display:block;font-size:1.2rem;color:var(--brand)}.k span{font-size:.8rem;color:var(--sub)}
+.r{display:grid;grid-template-columns:90px 1fr 84px;gap:8px;align-items:center;font-size:.85rem;margin:6px 0}
+.r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr{background:var(--line);border-radius:4px;height:10px}.tr i{display:block;height:100%;background:var(--brand);border-radius:4px}
+.r em{font-style:normal;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><h1>訂單管理 <small id="ver" style="font-size:.7rem;color:var(--sub);font-weight:400"></small></h1><button class="chip" id="closeWin">✕ 關閉</button></div>
+  <div style="font-size:.8rem;color:var(--sub);margin:-4px 0 10px">訂貨後 7 天內取貨（例假日除外）</div>
   <div id="login" class="bar"><input id="api" placeholder="Apps Script 網址（只需輸入一次）" hidden style="flex-basis:100%"><input id="key" type="password" placeholder="管理密碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="chip" id="eye" type="button">顯示</button><button class="chip" id="go">登入</button></div>
   <div id="app" hidden>
     <div class="bar" id="chips"></div>
@@ -132,7 +190,180 @@ function render(){
     d.querySelector(".tm").textContent = o["時間"];
     d.querySelector(".items").textContent = o["品項"];
     d.querySelector(".tot").textContent = "合計 NT$ " + o["金額"];
-    const ev = [o["業主"] && "業主：" + o["業主"] + (o["統編"] ? "（統編 " + o["統編"] + "）" : ""), o["報價日期"] && "報價日期：" + o["報價日期"], o["預定交貨日期"] && "預定交貨：" + o["預定交貨日期"]].filter(Boolean);
+    const ev = [o["業主"] && "業主：" + o["業主"] + (o["統編"] ? "（統編 " + o["統編"] + "）" : ""), o["報價日期"] && "訂貨日期：" + o["報價日期"], o["預定交貨日期"] && "預定取貨：" + o["預定交貨日期"] + "前"].filter(Boolean);
+    d.querySelector(".ev").textContent = ev.join("　"); d.querySelector(".ev").hidden = !ev.length;
+    d.querySelector(".nm").textContent = "聯絡人：" + o["姓名"] + "　" + o["電話"];
+    d.querySelector(".ad").textContent = "地點：" + o["地址"];
+    d.querySelector(".ln").textContent = "LINE：" + o["LINE名稱"];
+    FIELDS.forEach(([f, no, yes]) => {
+      const b = document.createElement("button");
+      b.textContent = o[f]; if (o[f] === yes) b.className = "done";
+      b.onclick = async () => {
+        const v = o[f] === yes ? no : yes;
+        b.disabled = true;
+        try{
+          const r = await call({action:"update", id:o["訂單編號"], field:f, value:v});
+          if (r.ok){ o[f] = v; render(); } else { alert("更新失敗"); b.disabled = false; }
+        }catch(e){ alert("更新失敗"); b.disabled = false; }
+      };
+      d.querySelector(".st").append(b);
+    });
+    // 估價單：產生（或取回）此訂單專屬的估價單分頁，並提供開啟／PDF 連結
+    const st = d.querySelector(".st");
+    const links = q => {
+      [["開啟估價單 ↗" + (q.no ? "（" + q.no + "）" : ""), q.url], ["PDF" + (q.drive ? "（雲端）" : ""), q.drive || q.pdf]].forEach(([t, u]) => { const x = document.createElement("a"); x.href = u; x.target = "_blank"; x.rel = "noopener"; x.textContent = t; st.append(x); });
+    };
+    if (o._q) links(o._q);
+    else {
+      const qb = document.createElement("button"); qb.textContent = "📄 估價單";
+      qb.onclick = async () => {
+        qb.disabled = true; qb.textContent = "產生中…";
+        try{
+          const r = await call({action:"quote", id:o["訂單編號"]});
+          if (!r.ok) throw new Error(r.error || "quote");
+          o._q = r; qb.remove(); links(r); if (r.warn && r.warn.length) alert("⚠️ " + r.warn.join("\n⚠️ "));
+        }catch(e){ alert("估價單產生失敗：" + e.message); qb.disabled = false; qb.textContent = "📄 估價單"; }
+      };
+      st.append(qb);
+    }
+    box.append(d);
+  });
+}
+function el(t, c, x){ const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+const N = n => Math.round(n).toLocaleString();
+function panel(box, title, items){
+  const p = box.appendChild(el("div", "o")); p.append(el("div", "top", title));
+  if (!items.length) p.append(el("div", "hint", "沒有資料"));
+  const max = Math.max(1, ...items.map(i => i[1]));
+  items.forEach(([l, v, t]) => {
+    const r = el("div", "r"), tr = el("div", "tr"), f = el("i");
+    f.style.width = (v / max * 100) + "%"; tr.append(f);
+    r.append(el("span", "", l), tr, el("em", "", t)); p.append(r);
+  });
+}
+function stats(box){
+  const t = new Date(Date.now() + 288e5).toISOString();   // 台北時間
+  const day = t.slice(5,7) + "/" + t.slice(8,10), mon = t.slice(5,7) + "/";
+  const rows = orders.filter(o => per === "今日" ? o["時間"].startsWith(day) : per === "本月" ? o["時間"].startsWith(mon) : true);
+  const sum = a => a.reduce((s, o) => s + (Number(o["金額"]) || 0), 0);
+  const total = sum(rows), paid = sum(rows.filter(o => o["繳費"] === "已繳費"));
+  const bar = box.appendChild(el("div", "bar"));
+  ["今日","本月","全部"].forEach(p => { const b = el("button", "chip", p); b.setAttribute("aria-pressed", p === per); b.onclick = () => { per = p; render(); }; bar.append(b); });
+  const g = box.appendChild(el("div", "kpi"));
+  [["訂單數", rows.length], ["營業額", "$" + N(total)], ["已收款", "$" + N(paid)], ["未收款", "$" + N(total - paid)],
+   ["平均客單", "$" + N(rows.length ? total / rows.length : 0)], ["待接單", rows.filter(o => o["接單"] === "待接單").length],
+   ["未出貨", rows.filter(o => o["出貨"] === "未出貨").length]].forEach(([k, v]) => { const c = el("div", "k"); c.append(el("b", "", v), el("span", "", k)); g.append(c); });
+  const d = new Map();
+  rows.slice().reverse().forEach(o => { const k = o["時間"].slice(0,5), x = d.get(k) || [0, 0]; x[0]++; x[1] += Number(o["金額"]) || 0; d.set(k, x); });
+  panel(box, "每日營業額（近 14 天）", [...d].slice(-14).map(([k, x]) => [k, x[1], "$" + N(x[1]) + "／" + x[0] + "單"]));
+  const pm = {}, cm = {};
+  rows.forEach(o => {
+    String(o["品項"]).split("\n").forEach(l => { const m = l.match(/^(.*?)\s*x(\d+)/); if (m) pm[m[1]] = (pm[m[1]] || 0) + Number(m[2]); });
+    const n = o["LINE名稱"] || o["姓名"]; cm[n] = (cm[n] || 0) + (Number(o["金額"]) || 0);
+  });
+  const top = (m, f) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k, v, f(v)]);
+  const sm = {}, sc = {};
+  rows.forEach(o => orderLines(o).forEach(l => { const c = l.cat || "未分類"; sm[c] = (sm[c] || 0) + l.qty * l.price; sc[c] = (sc[c] || 0) + l.qty; }));
+  panel(box, "分類銷售（含稅金額）", Object.entries(sm).sort((x, y) => y[1] - x[1]).map(([k, v]) => [k, v, "$" + N(v) + "／" + sc[k] + " 件"]));
+  panel(box, "熱銷商品（件數）", top(pm, v => v + " 件"));
+  panel(box, "客戶消費排行", top(cm, v => "$" + N(v)));
+}
+$("closeWin").onclick = () => {
+  try{ if (window.liff && liff.isInClient()){ liff.closeWindow(); return; } }catch(e){}
+  window.close(); setTimeout(() => { $("msg").textContent = "請按左上角 ✕ 或返回鍵回到 LINE"; }, 300);
+};
+(async () => { if (ADMIN_LIFF_ID && window.liff){ try{ await liff.init({liffId: ADMIN_LIFF_ID}); }catch(e){ console.error("LIFF 初始化失敗", e); } } })();
+$("go").onclick = async () => {
+  if (!apiUrl){ apiUrl = $("api").value.trim(); try{ localStorage.setItem("api", apiUrl); }catch(e){} }
+  key = $("key").value.trim(); sessionStorage.setItem("k", key);
+  if (!await load()) sessionStorage.removeItem("k");
+};
+$("eye").onclick = () => { const k = $("key"); k.type = k.type === "password" ? "text" : "password"; $("eye").textContent = k.type === "password" ? "顯示" : "隱藏"; };
+$("key").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+if (!apiUrl){ $("api").hidden = false; $("msg").textContent = "請先輸入 Apps Script 網址與管理密碼"; }
+else if (key) load();
+</script>
+</body>
+</html>
+";   // ← 只換引號裡的網址，前面的 const API 不要刪
+</script>
+<script>
+const PAGE_VER = "2026-12-06";
+document.getElementById("ver").textContent = "v" + PAGE_VER;
+let apiUrl = API || localStorage.getItem("api") || "";
+const $ = id => document.getElementById(id);
+const FIELDS = [["接單","待接單","已接單"],["繳費","未繳費","已繳費"],["出貨","未出貨","已出貨"]];
+const FILTERS = ["全部","待接單","未繳費","未出貨","已完成"];
+let key = sessionStorage.getItem("k") || "", orders = [], lines = [], lineMap = {}, flt = "全部", cflt = "全部", tab = "訂單", per = "本月";
+
+async function call(body){
+  const r = await fetch(apiUrl, {method:"POST", body: JSON.stringify({...body, key})});
+  const t = await r.text();
+  try{ return JSON.parse(t); }
+  catch(e){ throw new Error("伺服器回傳的不是資料（Apps Script 可能需要重新授權，或尚未部署成新版本）：" + t.replace(/<[^>]*>/g, " ").trim().slice(0, 120)); }
+}
+async function load(){
+  $("msg").textContent = "載入中…";
+  try{
+    const r = await call({action:"list"});
+    if (!r.ok){ $("msg").className = "hint err"; $("msg").textContent = r.error === "auth" ? "密碼錯誤" : "讀取失敗：" + (r.error || "未知錯誤");
+      if (r.error === "auth"){ let v = "?"; try{ v = (await (await fetch(apiUrl)).json()).ver || "舊版（無版本）"; }catch(x){} $("msg").textContent += "\n管理頁 " + PAGE_VER + "｜伺服器 " + v + "｜網址結尾 …" + apiUrl.slice(-8) + "｜輸入 " + key.length + " 字"; }
+      return false; }
+    $("msg").className = "hint";
+    orders = r.rows.reverse();
+    lines = r.lines || []; lineMap = {};
+    lines.forEach(l => (lineMap[l.id] = lineMap[l.id] || []).push(l));
+    $("login").hidden = true; $("app").hidden = false; $("msg").textContent = "";
+    chips(); render(); return true;
+  }catch(e){ $("msg").className = "hint err"; $("msg").textContent = "無法連線：" + e.message; try{ localStorage.removeItem("api"); }catch(x){} apiUrl = API; if (!apiUrl) $("api").hidden = false; return false; }
+}
+function orderLines(o){
+  if (lineMap[o["訂單編號"]]) return lineMap[o["訂單編號"]];
+  return String(o["品項"]).split("\n").map(l => { const m = l.match(/^(.*?)\s*x(\d+)\s*(.*)$/); return m ? {cat:"未分類", name:m[1], qty:Number(m[2]), price:Number(String(m[3]).replace(/[^\d.]/g, "")) || 0} : null; }).filter(Boolean);
+}
+function chips(){
+  const cb = $("cchips"); cb.innerHTML = "";
+  const cats = [...new Set(orders.flatMap(o => orderLines(o).map(l => l.cat || "未分類")))];
+  if (cats.length > 1) ["全部", ...cats].forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = c === "全部" ? "全部分類" : c; b.setAttribute("aria-pressed", tab === "訂單" && c === cflt);
+    b.onclick = () => { cflt = c; tab = "訂單"; chips(); render(); };
+    cb.append(b);
+  });
+  const box = $("chips"); box.innerHTML = "";
+  FILTERS.forEach(f => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = f; b.setAttribute("aria-pressed", tab === "訂單" && f === flt);
+    b.onclick = () => { flt = f; tab = "訂單"; chips(); render(); };
+    box.append(b);
+  });
+  const sb = document.createElement("button");
+  sb.className = "chip"; sb.textContent = "📊 統計"; sb.setAttribute("aria-pressed", tab === "統計");
+  sb.onclick = () => { tab = "統計"; chips(); render(); }; box.append(sb);
+  const r = document.createElement("button");
+  r.className = "chip"; r.textContent = "重新整理"; r.onclick = load; box.append(r);
+}
+function pass(o){
+  if (cflt !== "全部" && !orderLines(o).some(l => (l.cat || "未分類") === cflt)) return false;
+  if (flt === "待接單") return o["接單"] === "待接單";
+  if (flt === "未繳費") return o["繳費"] === "未繳費";
+  if (flt === "未出貨") return o["出貨"] === "未出貨";
+  if (flt === "已完成") return o["接單"] === "已接單" && o["繳費"] === "已繳費" && o["出貨"] === "已出貨";
+  return true;
+}
+function render(){
+  const box = $("list"); box.innerHTML = "";
+  if (tab === "統計") return stats(box);
+  const rows = orders.filter(pass);
+  if (!rows.length){ box.innerHTML = '<div class="hint">沒有訂單</div>'; return; }
+  rows.forEach(o => {
+    const d = document.createElement("div"); d.className = "o";
+    d.innerHTML = '<div class="top"><span class="id"></span><span class="tm"></span></div><div class="items"></div><div class="info tot"></div><div class="info ev"></div><div class="info nm"></div><div class="info ad"></div><div class="info ln"></div><div class="st"></div>';
+    d.querySelector(".id").textContent = o["訂單編號"];
+    d.querySelector(".tm").textContent = o["時間"];
+    d.querySelector(".items").textContent = o["品項"];
+    d.querySelector(".tot").textContent = "合計 NT$ " + o["金額"];
+    const ev = [o["業主"] && "業主：" + o["業主"] + (o["統編"] ? "（統編 " + o["統編"] + "）" : ""), o["報價日期"] && "訂貨日期：" + o["報價日期"], o["預定交貨日期"] && "預定取貨：" + o["預定交貨日期"] + "前"].filter(Boolean);
     d.querySelector(".ev").textContent = ev.join("　"); d.querySelector(".ev").hidden = !ev.length;
     d.querySelector(".nm").textContent = "聯絡人：" + o["姓名"] + "　" + o["電話"];
     d.querySelector(".ad").textContent = "地點：" + o["地址"];
