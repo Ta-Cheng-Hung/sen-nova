@@ -42,8 +42,8 @@ button{cursor:pointer}
 </head>
 <body>
 <div class="wrap">
-  <div class="hd"><h1>訂單管理</h1><button class="chip" id="closeWin">✕ 關閉</button></div>
-  <div id="login" class="bar"><input id="api" placeholder="Apps Script 網址（只需輸入一次）" hidden style="flex-basis:100%"><input id="key" type="password" placeholder="管理密碼"><button class="chip" id="go">登入</button></div>
+  <div class="hd"><h1>訂單管理 <small id="ver" style="font-size:.7rem;color:var(--sub);font-weight:400"></small></h1><button class="chip" id="closeWin">✕ 關閉</button></div>
+  <div id="login" class="bar"><input id="api" placeholder="Apps Script 網址（只需輸入一次）" hidden style="flex-basis:100%"><input id="key" type="password" placeholder="管理密碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="chip" id="eye" type="button">顯示</button><button class="chip" id="go">登入</button></div>
   <div id="app" hidden>
     <div class="bar" id="chips"></div>
     <div class="bar" id="cchips"></div>
@@ -54,10 +54,11 @@ button{cursor:pointer}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）
-const API = "https://script.google.com/macros/s/AKfycbybzw-6_2v1RvFZIK4dt_aAi89Y5xD3Ygc7gnoChulWz5Nbjzyg-g-qKhG_iBnjogQf/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
+const API = "https://script.google.com/macros/s/AKfycbyNSuLPnB-18NjlLH82U-BkAq72dqyK1WUosB_HMlqgMnycOCJq1Jl6Fn0628M8n25n/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
 </script>
 <script>
 const PAGE_VER = "2026-12-06";
+document.getElementById("ver").textContent = "v" + PAGE_VER;
 let apiUrl = API || localStorage.getItem("api") || "";
 const $ = id => document.getElementById(id);
 const FIELDS = [["接單","待接單","已接單"],["繳費","未繳費","已繳費"],["出貨","未出貨","已出貨"]];
@@ -219,6 +220,7 @@ $("go").onclick = async () => {
   key = $("key").value.trim(); sessionStorage.setItem("k", key);
   if (!await load()) sessionStorage.removeItem("k");
 };
+$("eye").onclick = () => { const k = $("key"); k.type = k.type === "password" ? "text" : "password"; $("eye").textContent = k.type === "password" ? "顯示" : "隱藏"; };
 $("key").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
 if (!apiUrl){ $("api").hidden = false; $("msg").textContent = "請先輸入 Apps Script 網址與管理密碼"; }
 else if (key) load();
