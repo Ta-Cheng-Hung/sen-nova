@@ -51,6 +51,7 @@ main{padding-bottom:80px}
 .fld{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .fld input{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 .lb{flex-basis:100%;font-size:.85rem;color:var(--sub);margin:4px 0 -4px}
+.note{font-size:.85rem;color:var(--sub);margin:0 0 10px}
 .sum{display:flex;justify-content:space-between;font-weight:700;padding:14px 0}
 </style>
 </head>
@@ -60,6 +61,7 @@ main{padding-bottom:80px}
   <div id="user"></div>
 </header>
 <main>
+  <div class="note">📦 訂貨後 7 天內取貨（例假日除外）</div>
   <div class="chips" id="chips"></div>
   <div id="msg">商品載入中…</div>
   <div id="grid"></div>
@@ -73,6 +75,7 @@ main{padding-bottom:80px}
       <h2 id="mName"></h2>
       <div class="price" id="mPrice"></div>
       <p id="mDesc"></p>
+      <div class="note">📦 訂貨後 7 天內取貨（例假日除外）</div>
       <div class="row">
         <button class="btn main" id="addCart">加入購物車</button>
         <a class="btn" id="mLink" target="_blank" rel="noopener">商品詳情</a>
@@ -94,8 +97,7 @@ main{padding-bottom:80px}
         <input id="fOwner" placeholder="公司行號（必填）"><input id="fTax" inputmode="numeric" maxlength="8" placeholder="統編（選填）">
         <input id="fPlace" style="flex-basis:100%" placeholder="交貨地址（必填）">
         <input id="fName" placeholder="聯絡人（必填）"><input id="fTel" type="tel" placeholder="聯絡電話（必填）">
-        <label class="lb" for="fQuote">報價日期（必填）</label><input id="fQuote" type="date" style="flex-basis:100%">
-        <label class="lb" for="fDate">預定交貨日期（必填）</label><input id="fDate" type="date" style="flex-basis:100%">
+        <div class="lb" id="dateInfo" style="line-height:1.7"></div>
       </div>
       <div class="sum"><span>合計（含稅）</span><span id="cartSum"></span></div>
       <div class="row">
@@ -227,6 +229,25 @@ try{ cart = JSON.parse(localStorage.getItem("cart") || "[]"); }catch(e){}
 const PROFILE = [["fOwner","owner"],["fTax","tax"],["fName","name"],["fTel","tel"]];
 try{ const pf = JSON.parse(localStorage.getItem("profile") || "{}"); PROFILE.forEach(([id, k]) => { if (pf[k] && $(id)) $(id).value = pf[k]; }); }catch(e){}
 function saveProfile(){ try{ const pf = {}; PROFILE.forEach(([id, k]) => pf[k] = $(id).value.trim()); localStorage.setItem("profile", JSON.stringify(pf)); }catch(e){} }
+// ---- 訂貨日期／取貨日期 ----
+// 取貨日 = 訂貨日 + 7 天；若在例假日訂貨，從下一個上班日起算 7 天；落在例假日則順延到下一個上班日
+const HOLIDAYS = ["2027-01-01"];   // 國定假日（yyyy-mm-dd）；週六、週日已自動視為例假日，其餘假日請自行補上（需與 Code.gs 的 HOLIDAYS 相同）
+const NOTE = "訂貨後 7 天內取貨（例假日除外）";
+const dstr = d => d.toISOString().slice(0, 10);
+const isOff = d => d.getUTCDay() === 0 || d.getUTCDay() === 6 || HOLIDAYS.indexOf(dstr(d)) >= 0;
+function calcDue(s){
+  const [y, m, d] = s.split("-").map(Number);
+  let a = new Date(Date.UTC(y, m - 1, d));
+  while (isOff(a)) a = new Date(a.getTime() + 864e5);
+  a = new Date(a.getTime() + 7 * 864e5);
+  while (isOff(a)) a = new Date(a.getTime() + 864e5);
+  return dstr(a);
+}
+const todayTW = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10);   // 台北時間
+function showDates(){
+  const q = todayTW(), due = calcDue(q);
+  $("dateInfo").innerHTML = "訂貨日期：<b>" + q + "</b>" + (isOff(new Date(q + "T00:00:00Z")) ? "（例假日，自下一個上班日起算）" : "") + "<br>預定取貨日期：<b>" + due + "</b>前<br>" + NOTE;
+}
 const num = s => Number(String(s).replace(/[^\d.]/g, "")) || 0;
 const total = () => cart.reduce((a,c) => a + num(c.price) * c.qty, 0);
 function saveCart(){
@@ -260,32 +281,29 @@ $("addCart").onclick = () => {
   f ? f.qty++ : cart.push({name: current.name, price: current.price, qty: 1, category: current.category || "", unit: current.unit || "個"});
   saveCart(); closeModal();
 };
-$("cartBar").onclick = () => { renderCart(); $("cartModal").classList.add("open"); };
+$("cartBar").onclick = () => { renderCart(); showDates(); $("cartModal").classList.add("open"); };
 $("cartClose").onclick = $("cartClose2").onclick = closeModal;
 $("cartModal").onclick = e => { if(e.target === $("cartModal")) closeModal(); };
-
-try{ const n = new Date(); $("fQuote").value = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); }catch(e){}   // 報價日期預設今天
 
 // 送出訂單：LINE 內用 sendMessages 傳到目前聊天室；其他環境開啟官方帳號聊天並帶入訂單文字
 $("checkout").onclick = async () => {
   if (!cart.length) return;
   const v = id => $(id).value.trim();
-  const owner = v("fOwner"), tax = v("fTax"),  place = v("fPlace"), nm = v("fName"), tel = v("fTel"), quoteDate = $("fQuote").value, date = $("fDate").value;
-  if (!owner || !place || !nm || !tel || !quoteDate || !date){ alert("請填寫公司行號、交貨地址、聯絡人、聯絡電話、報價日期與預定交貨日期（統編可不填）"); return; }
-  if (date < quoteDate){ alert("預定交貨日期不能早於報價日期"); return; }
+  const owner = v("fOwner"), tax = v("fTax"),  place = v("fPlace"), nm = v("fName"), tel = v("fTel");
+  if (!owner || !place || !nm || !tel){ alert("請填寫公司行號、交貨地址、聯絡人與聯絡電話（統編可不填）"); return; }
   if (tax && !/^\d{8}$/.test(tax)){ alert("統編需為 8 碼數字"); return; }
   const items = cart.map(c => `${c.name} x${c.qty}　${c.price}`).join("\n");
   const lines = cart.map(c => ({category: c.category || "", name: c.name, unit: c.unit || "", qty: c.qty, price: num(c.price)}));
   const btn = $("checkout"); btn.disabled = true;
-  let id = "";
+  let id = "", quoteDate = todayTW(), date = calcDue(quoteDate);   // 以伺服器回傳為準
   try{
     if (ORDER_API){
-      const r = await (await fetch(ORDER_API, {method:"POST", body: JSON.stringify({action:"order", lineName, userId: lineUserId, owner, taxId: tax,  name:nm, phone:tel, address:place, quoteDate, deliveryDate:date, items, lines, total: total()})})).json();
+      const r = await (await fetch(ORDER_API, {method:"POST", body: JSON.stringify({action:"order", lineName, userId: lineUserId, owner, taxId: tax,  name:nm, phone:tel, address:place, items, lines, total: total()})})).json();
       if (!r.ok) throw new Error("order failed");
-      id = r.id;
+      id = r.id; if (r.quoteDate) quoteDate = r.quoteDate; if (r.deliveryDate) date = r.deliveryDate;
     }
   }catch(e){ console.error(e); alert("訂單送出失敗，請稍後再試"); btn.disabled = false; return; }
-  const text = "【訂單】" + (id ? " " + id : "") + "\nLINE 名稱：" + (lineName || "（未取得）") + "\n公司行號：" + owner + (tax ? "\n統編：" + tax : "") +  "\n交貨地址：" + place + "\n聯絡人：" + nm + "　聯絡電話：" + tel + "\n報價日期：" + quoteDate + "\n預定交貨日期：" + date + "\n" + items + "\n合計（含稅）：NT$ " + total();
+  const text = "【訂單】" + (id ? " " + id : "") + "\nLINE 名稱：" + (lineName || "（未取得）") + "\n公司行號：" + owner + (tax ? "\n統編：" + tax : "") +  "\n交貨地址：" + place + "\n聯絡人：" + nm + "　聯絡電話：" + tel + "\n訂貨日期：" + quoteDate + "\n預定取貨日期：" + date + "前\n" + NOTE + "\n" + items + "\n合計（含稅）：NT$ " + total();
   saveProfile();
   cart = []; saveCart(); btn.disabled = false;
   try{
