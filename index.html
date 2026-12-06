@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的商品展示平台</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--sub:#6b7487;--line:#e3e6ec;--brand:#2b4de0;--line-green:#06c755}
+@media (prefers-color-scheme:dark){:root{--bg:#14171f;--card:#1e222c;--ink:#eef0f5;--sub:#9aa3b5;--line:#2e3441;--brand:#7d93ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6}
+header{padding:20px 16px 8px;max-width:1080px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.3rem;margin:0}
+#user{font-size:.85rem;color:var(--sub)}
+main{max-width:1080px;margin:auto;padding:8px 16px 40px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit}
+.item:focus-visible{outline:3px solid var(--brand)}
+.item img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--line)}
+.item .t{padding:10px 12px}
+.item .n{font-weight:600;font-size:.95rem}
+.item .p{color:var(--brand);font-weight:700}
+#msg{color:var(--sub);padding:24px 0}
+
+/* 商品視窗 */
+#modal{position:fixed;inset:0;background:rgba(10,14,24,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#modal.open,.modal2.open{display:flex}
+.modal2{position:fixed;inset:0;background:rgba(10,14,24,.6);display:none;align-items:flex-end;justify-content:center;z-index:11}
+@media(min-width:640px){.modal2{align-items:center}}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;position:relative}
+@media(min-width:640px){#modal{align-items:center}.sheet{border-radius:16px}}
+.sheet img{width:100%;max-height:60vh;object-fit:contain;background:var(--line);display:block}
+.body{padding:16px 18px 20px}
+.body h2{margin:0 0 4px;font-size:1.15rem}
+.price{color:var(--brand);font-weight:700;font-size:1.1rem}
+.body p{color:var(--sub);margin:10px 0 16px}
+.x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:22px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.line{background:var(--line-green);border-color:var(--line-green);color:#fff}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
+.chip{flex:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+#cartBar{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);z-index:5;cursor:pointer}
+main{padding-bottom:80px}
+.ci{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.fld{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fld input{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.lb{flex-basis:100%;font-size:.85rem;color:var(--sub);margin:4px 0 -4px}
+.sum{display:flex;justify-content:space-between;font-weight:700;padding:14px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>我的商品展示平台</h1>
+  <div id="user"></div>
+</header>
+<main>
+  <div class="chips" id="chips"></div>
+  <div id="msg">商品載入中…</div>
+  <div id="grid"></div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mName">
+  <div class="sheet">
+    <button class="x" id="closeBtn" aria-label="關閉視窗">×</button>
+    <img id="mImg" alt="">
+    <div class="body">
+      <h2 id="mName"></h2>
+      <div class="price" id="mPrice"></div>
+      <p id="mDesc"></p>
+      <div class="row">
+        <button class="btn main" id="addCart">加入購物車</button>
+        <a class="btn" id="mLink" target="_blank" rel="noopener">商品詳情</a>
+        <button class="btn line" id="shareBtn">分享給 LINE 好友</button>
+        <button class="btn" id="closeWin">關閉視窗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cartBar"><span>購物車 <b id="cartCount">0</b> 件</span><span><b id="cartTotal"></b>　查看 ›</span></div>
+<div id="cartModal" class="modal2" role="dialog" aria-modal="true" aria-label="購物車">
+  <div class="sheet">
+    <button class="x" id="cartClose" aria-label="關閉視窗">×</button>
+    <div class="body">
+      <h2>購物車</h2>
+      <div id="cartList"></div>
+      <div class="fld">
+        <input id="fOwner" placeholder="公司行號（必填）"><input id="fTax" inputmode="numeric" maxlength="8" placeholder="統編（選填）">
+        <input id="fPlace" style="flex-basis:100%" placeholder="交貨/活動地址（必填）">
+        <input id="fName" placeholder="聯絡人（必填）"><input id="fTel" type="tel" placeholder="聯絡電話（必填）">
+        <label class="lb" for="fDate">下單日期（必填）</label><input id="fDate" type="date" style="flex-basis:100%">
+      </div>
+      <div class="sum"><span>合計</span><span id="cartSum"></span></div>
+      <div class="row">
+        <button class="btn line" id="checkout">傳送訂單到 LINE</button>
+        <button class="btn" id="cartClose2">繼續逛逛</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+/* ====== 只需要改這三個設定 ====== */
+const ORDER_API = "https://script.google.com/macros/s/AKfycbxgp0dD0274ELkhIc8xj7t-yUghLHnQapTVh_OoK0PtiyewUJ3ZdodUekEOv5Rs5Cz3/exec";             // Apps Script 網頁應用程式網址（結尾 /exec）
+const SHEET_ID = "13HGwi3YWRoxV286g6E-ftT74iiA7cQJkOyoatEX4Oyc";            // Google 試算表 ID（網址中 /d/ 與 /edit 之間那段）
+const SHEET_NAME = "商品";       // 工作表名稱；欄位：id,name,price,image,link,desc
+const OA_ID = "@748zgjhm";   // LINE 官方帳號 Basic ID（含 @）
+const LIFF_ID = "2012853924-Ltpi0bQm";             // LINE Developers 取得的 LIFF ID
+/* ================================ */
+
+const $ = id => document.getElementById(id);
+let products = [];
+let current = null;
+
+// 範例資料（尚未設定 Google 試算表時顯示）
+let cat = "全部";
+let loadError = false;
+let lineName = "", lineUserId = "";
+function ph(text, color){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="${color}"/><text x="300" y="320" font-size="48" text-anchor="middle" fill="#fff" font-family="sans-serif">${text}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+const demo = [
+  {id:"1",category:"咖啡",name:"手沖咖啡豆",price:"NT$ 380",image:ph("咖啡豆","#7a5c45"),link:"#",desc:"淺焙，帶花香與柑橘酸質。"},
+  {id:"2",category:"器皿",name:"陶瓷馬克杯",price:"NT$ 450",image:ph("馬克杯","#3f7d7a"),link:"#",desc:"手作釉色，容量 350ml。"},
+  {id:"3",category:"配件",name:"帆布托特包",price:"NT$ 690",image:ph("托特包","#2b4de0"),link:"#",desc:"厚帆布，可放 13 吋筆電。"}
+];
+
+// 1) 從 Google 試算表讀取商品（試算表需「發布到網路」或共用為知道連結者可檢視）
+// 若貼的是 GitHub 的 blob 頁面網址，自動轉成可顯示的圖片網址
+function fixImg(u){
+  u = (u || "").trim();
+  const m = u.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+  return m ? `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3].split("?")[0]}` : u;
+}
+async function loadSheet(){
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(SHEET_NAME)}`;
+  const text = await (await fetch(url)).text();
+  const json = JSON.parse(text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1));
+  const cols = json.table.cols.map(c => c.label.trim());
+  return json.table.rows.map(r => {
+    const o = {};
+    cols.forEach((c,i) => o[c] = r.c[i] ? String(r.c[i].v ?? "") : "");
+    o.image = fixImg(o.image);
+    return o;
+  }).filter(o => o.name);
+}
+
+// 2) 顯示商品圖片牆
+function render(){
+  const grid = $("grid");
+  grid.innerHTML = "";
+  products.forEach((p,i) => {
+    if (cat !== "全部" && p.category !== cat) return;
+    const b = document.createElement("button");
+    b.className = "item";
+    const img = document.createElement("img");
+    img.src = p.image; img.alt = p.name; img.loading = "lazy";
+    img.onerror = () => { img.src = ph("無圖片","#9aa3b5"); };
+    const t = document.createElement("div");
+    t.className = "t";
+    t.innerHTML = `<div class="n"></div><div class="p"></div>`;
+    t.querySelector(".n").textContent = p.name;
+    t.querySelector(".p").textContent = p.price;
+    b.append(img, t);
+    b.onclick = () => openModal(i);
+    grid.append(b);
+  });
+  $("msg").style.display = (products.length && !loadError) ? "none" : "block";
+}
+
+// 3) 商品視窗：開啟 / 關閉
+function openModal(i){
+  current = products[i];
+  $("mImg").src = current.image;
+  $("mName").textContent = current.name;
+  $("mPrice").textContent = current.price;
+  $("mDesc").textContent = current.desc || "";
+  const hasLink = current.link && current.link.trim() && current.link.trim() !== "#";
+  $("mLink").style.display = hasLink ? "" : "none";
+  if (hasLink) $("mLink").href = current.link.trim();
+  $("modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("closeBtn").focus();
+}
+function closeModal(){
+  $("modal").classList.remove("open");
+  $("cartModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+$("closeBtn").onclick = closeModal;
+$("modal").onclick = e => { if(e.target === $("modal")) closeModal(); };   // 點背景關閉
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeModal(); }); // ESC 關閉
+
+// 「關閉視窗」：在 LINE 內開啟時關閉整個 LIFF 視窗，否則只關商品視窗
+$("closeWin").onclick = () => {
+  if (window.liff && liff.isInClient && liff.isInClient()) liff.closeWindow();
+  else closeModal();
+};
+
+// 分類篩選
+function renderChips(){
+  const cats = ["全部", ...new Set(products.map(p => p.category).filter(Boolean))];
+  const box = $("chips");
+  box.innerHTML = "";
+  box.style.display = cats.length > 1 ? "flex" : "none";
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = c;
+    b.setAttribute("aria-pressed", c === cat);
+    b.onclick = () => { cat = c; renderChips(); render(); };
+    box.append(b);
+  });
+}
+
+// 購物車
+let cart = [];
+try{ cart = JSON.parse(localStorage.getItem("cart") || "[]"); }catch(e){}
+// 記住上次填的業主、統編、聯絡人、電話（只存在這支手機的瀏覽器裡）
+const PROFILE = [["fOwner","owner"],["fTax","tax"],["fName","name"],["fTel","tel"]];
+try{ const pf = JSON.parse(localStorage.getItem("profile") || "{}"); PROFILE.forEach(([id, k]) => { if (pf[k] && $(id)) $(id).value = pf[k]; }); }catch(e){}
+function saveProfile(){ try{ const pf = {}; PROFILE.forEach(([id, k]) => pf[k] = $(id).value.trim()); localStorage.setItem("profile", JSON.stringify(pf)); }catch(e){} }
+const num = s => Number(String(s).replace(/[^\d.]/g, "")) || 0;
+const total = () => cart.reduce((a,c) => a + num(c.price) * c.qty, 0);
+function saveCart(){
+  try{ localStorage.setItem("cart", JSON.stringify(cart)); }catch(e){}
+  const n = cart.reduce((a,c) => a + c.qty, 0);
+  $("cartBar").style.display = n ? "flex" : "none";
+  $("cartCount").textContent = n;
+  $("cartTotal").textContent = "NT$ " + total();
+}
+function renderCart(){
+  const box = $("cartList");
+  box.innerHTML = cart.length ? "" : "<p>購物車是空的。</p>";
+  cart.forEach((c,i) => {
+    const d = document.createElement("div");
+    d.className = "ci";
+    d.innerHTML = '<div><div class="n"></div><div class="p"></div></div><div class="qty"><button data-d="-1" aria-label="減少">−</button><span></span><button data-d="1" aria-label="增加">+</button></div>';
+    d.querySelector(".n").textContent = c.name;
+    d.querySelector(".p").textContent = c.price;
+    d.querySelector("span").textContent = c.qty;
+    d.querySelectorAll("button").forEach(b => b.onclick = () => {
+      c.qty += Number(b.dataset.d);
+      if (c.qty <= 0) cart.splice(i, 1);
+      saveCart(); renderCart();
+    });
+    box.append(d);
+  });
+  $("cartSum").textContent = "NT$ " + total();
+}
+$("addCart").onclick = () => {
+  const f = cart.find(c => c.name === current.name);
+  f ? f.qty++ : cart.push({name: current.name, price: current.price, qty: 1, category: current.category || "", unit: current.unit || "個"});
+  saveCart(); closeModal();
+};
+$("cartBar").onclick = () => { renderCart(); $("cartModal").classList.add("open"); };
+$("cartClose").onclick = $("cartClose2").onclick = closeModal;
+$("cartModal").onclick = e => { if(e.target === $("cartModal")) closeModal(); };
+
+// 送出訂單：LINE 內用 sendMessages 傳到目前聊天室；其他環境開啟官方帳號聊天並帶入訂單文字
+$("checkout").onclick = async () => {
+  if (!cart.length) return;
+  const v = id => $(id).value.trim();
+  const owner = v("fOwner"), tax = v("fTax"),  place = v("fPlace"), nm = v("fName"), tel = v("fTel"), date = $("fDate").value;
+  if (!owner  || !place || !nm || !tel || !date){ alert("請填寫公司行號、地點、聯絡人、聯絡電話與日期（統編可不填）"); return; }
+  if (tax && !/^\d{8}$/.test(tax)){ alert("統編需為 8 碼數字"); return; }
+  const items = cart.map(c => `${c.name} x${c.qty}　${c.price}`).join("\n");
+  const lines = cart.map(c => ({category: c.category || "", name: c.name, unit: c.unit || "", qty: c.qty, price: num(c.price)}));
+  const btn = $("checkout"); btn.disabled = true;
+  let id = "";
+  try{
+    if (ORDER_API){
+      const r = await (await fetch(ORDER_API, {method:"POST", body: JSON.stringify({action:"order", lineName, userId: lineUserId, owner, taxId: tax,  name:nm, phone:tel, address:place, date, items, lines, total: total()})})).json();
+      if (!r.ok) throw new Error("order failed");
+      id = r.id;
+    }
+  }catch(e){ console.error(e); alert("訂單送出失敗，請稍後再試"); btn.disabled = false; return; }
+  const text = "【訂單】" + (id ? " " + id : "") + "\nLINE 名稱：" + (lineName || "（未取得）") + "\n公司行號：" + owner + (tax ? "\n統編：" + tax : "") +  "\n交貨/活動地址：" + place + "\n聯絡人：" + nm + "　聯絡電話：" + tel + "\n日期：" + date + "\n" + items + "\n合計：NT$ " + total();
+  saveProfile();
+  cart = []; saveCart(); btn.disabled = false;
+  try{
+    if (window.liff && liff.isInClient && liff.isInClient()){
+      await liff.sendMessages([{type:"text", text}]); liff.closeWindow(); return;
+    }
+  }catch(e){ console.error(e); }
+ closeModal();
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent)){
+    window.open("https://line.me/R/oaMessage/" + OA_ID + "/?" + encodeURIComponent(text));
+  } else {
+    alert("訂單已送出！編號：" + id + "\n請用手機 LINE 開啟下單頁以收到訂單通知。");
+  }
+};
+
+// 4) LINE：分享商品給好友
+$("shareBtn").onclick = async () => {
+  if (!current) return;
+  const shareUrl = location.href.split("#")[0];
+  try{
+    if (window.liff && liff.isApiAvailable && liff.isApiAvailable("shareTargetPicker")){
+      await liff.shareTargetPicker([{
+        type:"text",
+        text:`${current.name} ${current.price}\n${shareUrl}`
+      }]);
+    } else {
+      window.open("https://line.me/R/msg/text/?" + encodeURIComponent(`${current.name} ${shareUrl}`));
+    }
+  }catch(e){ console.error(e); }
+};
+
+// 5) LINE LIFF 初始化 + 登入
+async function initLine(){
+  if (!LIFF_ID || !window.liff) return;
+  try{
+    await liff.init({ liffId: LIFF_ID });
+    if (liff.isLoggedIn()){
+      const prof = await liff.getProfile();
+      lineName = prof.displayName; lineUserId = prof.userId;
+      $("user").textContent = "Hi, " + prof.displayName;
+    } else if (!liff.isInClient()){
+      $("user").innerHTML = '<a href="#" id="login">LINE 登入</a>';
+      $("login").onclick = e => { e.preventDefault(); liff.login(); };
+    }
+  }catch(e){ console.error("LIFF 初始化失敗", e); }
+}
+
+// 啟動
+(async function(){
+  initLine();
+  try{
+    if (!SHEET_ID){ loadError = true; $("msg").textContent = "尚未設定 SHEET_ID，目前顯示範例商品。"; }
+    products = SHEET_ID ? await loadSheet() : demo;
+    if (SHEET_ID && !products.length) throw new Error("試算表沒有資料，請確認欄位名稱與工作表名稱");
+  }catch(e){
+    console.error(e);
+    products = demo;
+    loadError = true;
+    $("msg").textContent = "無法讀取試算表（" + e.message + "），先顯示範例商品。";
+  }
+  renderChips();
+  render();
+  saveCart();
+  if (new URLSearchParams(location.search).get("cart")) $("cartBar").click();
+})();
+</script>
+</body>
+</html>
