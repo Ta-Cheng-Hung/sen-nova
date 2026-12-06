@@ -346,6 +346,9 @@ async function initLine(){
     loadError = true;
     $("msg").textContent = "無法讀取試算表（" + e.message + "），先顯示範例商品。";
   }
+  if (!loadError){   // 購物車只保留目前商品表裡還有的商品，並同步最新價格（清掉舊商品表留下的殘留）
+    cart = cart.map(c => { const p = products.find(x => x.name === c.name); return p ? {...c, price: p.price, category: p.category || c.category || "", unit: p.unit || c.unit || "個"} : null; }).filter(Boolean);
+  }
   renderChips();
   render();
   saveCart();
