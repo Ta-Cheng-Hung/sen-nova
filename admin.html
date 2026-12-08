@@ -42,7 +42,7 @@ button{cursor:pointer}
 </head>
 <body>
 <div class="wrap">
-  <div class="hd"><h1>訂單管理 <small id="ver" style="font-size:.7rem;color:var(--sub);font-weight:400"></small></h1><button class="chip" id="closeWin">✕ 關閉</button></div>
+  <div class="hd"><h1>訂單管理 <small id="ver" style="font-size:.7rem;color:var(--sub);font-weight:400"></small></h1><button class="chip" id="closeWin">登出</button></div>
   <div style="font-size:.8rem;color:var(--sub);margin:-4px 0 10px">訂貨後 7 天內取貨（例假日除外）</div>
   <div id="login" class="bar"><input id="api" placeholder="Apps Script 網址（只需輸入一次）" hidden style="flex-basis:100%"><input id="key" type="password" placeholder="管理密碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="chip" id="eye" type="button">顯示</button><button class="chip" id="go">登入</button></div>
   <div id="app" hidden>
@@ -54,7 +54,7 @@ button{cursor:pointer}
 </div>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
-const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）
+const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）；只用網頁可留空 ""
 const API = "https://script.google.com/macros/s/AKfycbybzw-6_2v1RvFZIK4dt_aAi89Y5xD3Ygc7gnoChulWz5Nbjzyg-g-qKhG_iBnjogQf/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
 </script>
 <script>
@@ -64,6 +64,7 @@ let apiUrl = API || localStorage.getItem("api") || "";
 const $ = id => document.getElementById(id);
 const FIELDS = [["接單","待接單","已接單"],["繳費","未繳費","已繳費"],["出貨","未出貨","已出貨"]];
 const FILTERS = ["全部","待接單","未繳費","未出貨","已完成"];
+let known = null, newCount = 0;
 let key = sessionStorage.getItem("k") || "", orders = [], lines = [], lineMap = {}, flt = "全部", cflt = "全部", tab = "訂單", per = "本月";
 
 async function call(body){
@@ -76,14 +77,14 @@ async function load(){
   $("msg").textContent = "載入中…";
   try{
     const r = await call({action:"list"});
-    if (!r.ok){ $("msg").className = "hint err"; $("msg").textContent = r.error === "auth" ? "密碼錯誤" : "讀取失敗：" + (r.error || "未知錯誤");
+    if (!r.ok){ $("msg").className = "hint err"; $("msg").textContent = r.error === "auth" ? "密碼錯誤" : r.error === "locked" ? "密碼錯誤次數過多，已暫時鎖定，請 10 分鐘後再試" : "讀取失敗：" + (r.error || "未知錯誤");
       if (r.error === "auth"){ let v = "?"; try{ v = (await (await fetch(apiUrl)).json()).ver || "舊版（無版本）"; }catch(x){} $("msg").textContent += "\n管理頁 " + PAGE_VER + "｜伺服器 " + v + "｜網址結尾 …" + apiUrl.slice(-8) + "｜輸入 " + key.length + " 字"; }
       return false; }
     $("msg").className = "hint";
     orders = r.rows.reverse();
     lines = r.lines || []; lineMap = {};
     lines.forEach(l => (lineMap[l.id] = lineMap[l.id] || []).push(l));
-    $("login").hidden = true; $("app").hidden = false; $("msg").textContent = "";
+    $("login").hidden = true; $("app").hidden = false; $("closeWin").hidden = false; $("msg").textContent = ""; known = orders.length; newCount = 0; document.title = "訂單管理";
     chips(); render(); return true;
   }catch(e){ $("msg").className = "hint err"; $("msg").textContent = "無法連線：" + e.message; try{ localStorage.removeItem("api"); }catch(x){} apiUrl = API; if (!apiUrl) $("api").hidden = false; return false; }
 }
@@ -137,7 +138,7 @@ function render(){
     d.querySelector(".ev").textContent = ev.join("　"); d.querySelector(".ev").hidden = !ev.length;
     d.querySelector(".nm").textContent = "聯絡人：" + o["姓名"] + "　" + o["電話"];
     d.querySelector(".ad").textContent = "地點：" + o["地址"];
-    d.querySelector(".ln").textContent = "LINE：" + o["LINE名稱"];
+    d.querySelector(".ln").textContent = o["Email"] ? "Email：" + o["Email"] : (o["LINE名稱"] && o["LINE名稱"] !== "網頁下單" ? "LINE：" + o["LINE名稱"] : "未留 Email");
     FIELDS.forEach(([f, no, yes]) => {
       const b = document.createElement("button");
       b.textContent = o[f]; if (o[f] === yes) b.className = "done";
@@ -202,7 +203,7 @@ function stats(box){
   const pm = {}, cm = {};
   rows.forEach(o => {
     String(o["品項"]).split("\n").forEach(l => { const m = l.match(/^(.*?)\s*x(\d+)/); if (m) pm[m[1]] = (pm[m[1]] || 0) + Number(m[2]); });
-    const n = o["LINE名稱"] || o["姓名"]; cm[n] = (cm[n] || 0) + (Number(o["金額"]) || 0);
+    const n = o["業主"] || o["姓名"] || o["LINE名稱"]; cm[n] = (cm[n] || 0) + (Number(o["金額"]) || 0);
   });
   const top = (m, f) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k, v, f(v)]);
   const sm = {}, sc = {};
@@ -211,11 +212,28 @@ function stats(box){
   panel(box, "熱銷商品（件數）", top(pm, v => v + " 件"));
   panel(box, "客戶消費排行", top(cm, v => "$" + N(v)));
 }
+// LINE 內：關閉 LIFF 視窗；一般瀏覽器：登出
 $("closeWin").onclick = () => {
   try{ if (window.liff && liff.isInClient()){ liff.closeWindow(); return; } }catch(e){}
-  window.close(); setTimeout(() => { $("msg").textContent = "請按左上角 ✕ 或返回鍵回到 LINE"; }, 300);
+  sessionStorage.removeItem("k"); location.reload();
 };
-(async () => { if (ADMIN_LIFF_ID && window.liff){ try{ await liff.init({liffId: ADMIN_LIFF_ID}); }catch(e){ console.error("LIFF 初始化失敗", e); } } })();
+(async () => { if (ADMIN_LIFF_ID && window.liff){ try{ await liff.init({liffId: ADMIN_LIFF_ID}); if (liff.isInClient()) $("closeWin").textContent = "✕ 關閉"; }catch(e){ console.error("LIFF 初始化失敗", e); } } })();
+// 每 60 秒悄悄檢查有沒有新訂單（頁面在前景、已登入才會檢查）
+setInterval(async () => {
+  if ($("app").hidden || document.hidden || tab !== "訂單" && tab !== "統計") return;
+  try{
+    const r = await call({action:"list"});
+    if (!r.ok) return;
+    const rows = r.rows.reverse(), old = {};
+    orders.forEach(o => { if (o._q) old[o["訂單編號"]] = o._q; });
+    rows.forEach(o => { if (old[o["訂單編號"]]) o._q = old[o["訂單編號"]]; });
+    const added = rows.length - known;
+    orders = rows; lines = r.lines || []; lineMap = {};
+    lines.forEach(l => (lineMap[l.id] = lineMap[l.id] || []).push(l));
+    if (added > 0){ newCount += added; known = rows.length; document.title = "(" + newCount + ") 有新訂單｜訂單管理"; $("msg").textContent = "🔔 有 " + newCount + " 筆新訂單"; }
+    chips(); render();
+  }catch(e){}
+}, 60000);
 $("go").onclick = async () => {
   if (!apiUrl){ apiUrl = $("api").value.trim(); try{ localStorage.setItem("api", apiUrl); }catch(e){} }
   key = $("key").value.trim(); sessionStorage.setItem("k", key);
