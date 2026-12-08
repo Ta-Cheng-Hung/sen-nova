@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>我的商品展示平台</title>
+<title>千早有限公司｜線上商店</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--sub:#6b7487;--line:#e3e6ec;--brand:#2b4de0;--line-green:#06c755}
 @media (prefers-color-scheme:dark){:root{--bg:#14171f;--card:#1e222c;--ink:#eef0f5;--sub:#9aa3b5;--line:#2e3441;--brand:#7d93ff}}
@@ -62,7 +62,7 @@ main{padding-bottom:80px}
 </head>
 <body>
 <header>
-  <h1>我的商品展示平台</h1>
+  <h1><a href="home.html" style="color:inherit;text-decoration:none" title="回品牌首頁">千早有限公司</a></h1>
   <div style="display:flex;gap:10px;align-items:center"><span id="user"></span><button class="chip" id="trackBtn" type="button">🔍 訂單查詢</button></div>
 </header>
 <main>
@@ -443,7 +443,11 @@ async function initLine(){
   renderChips();
   render();
   saveCart();
-  if (new URLSearchParams(location.search).get("cart")) $("cartBar").click();
+  const q = new URLSearchParams(location.search);
+  if (q.get("cart")) $("cartBar").click();
+  if (q.get("track")) openTrack();                       // 入口網頁的「訂單查詢」
+  const pn = q.get("p");                                  // 入口網頁的商品連結：?p=商品名稱或 id
+  if (pn){ const i = products.findIndex(x => x.name === pn || x.id === pn); if (i >= 0) openModal(i); }
 })();
 </script>
 </body>
