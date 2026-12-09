@@ -58,15 +58,28 @@ main{padding-bottom:80px}
 .lb{flex-basis:100%;font-size:.85rem;color:var(--sub);margin:4px 0 -4px}
 .note{font-size:.85rem;color:var(--sub);margin:0 0 10px}
 .sum{display:flex;justify-content:space-between;font-weight:700;padding:14px 0}
+
+/* 上方橫列選單／返回 */
+.topnav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 16px}
+.topnav a,.topnav button{font:inherit;font-size:.9rem;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.topnav .sp{flex:1}
+.mnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mnav button,.mnav a{font:inherit;font-size:.85rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
 </style>
 </head>
 <body>
+<nav class="topnav" aria-label="上方選單">
+  <button type="button" id="backPage">← 返回上一頁</button>
+  <a href="home.html">🏠 品牌首頁</a>
+  <a href="index.html">🛍 線上商店</a>
+  <a href="#" id="navTrack">🔍 訂單查詢</a>
+</nav>
 <header>
   <h1><a href="home.html" style="color:inherit;text-decoration:none" title="回品牌首頁">千早有限公司</a></h1>
   <div style="display:flex;gap:10px;align-items:center"><span id="user"></span><button class="chip" id="trackBtn" type="button">🔍 訂單查詢</button></div>
 </header>
 <main>
-  <div class="note">📦 訂貨後 7 天內取貨（例假日除外）</div>
+  <div class="note">📦 出貨時間：收到付款後三天內（遇例假日延後）</div>
   <div class="chips" id="chips"></div>
   <div id="msg">商品載入中…</div>
   <div id="grid"></div>
@@ -81,7 +94,7 @@ main{padding-bottom:80px}
       <h2 id="mName"></h2>
       <div class="price" id="mPrice"></div>
       <p id="mDesc"></p>
-      <div class="note">📦 訂貨後 7 天內取貨（例假日除外）</div>
+      <div class="note">📦 出貨時間：收到付款後三天內（遇例假日延後）</div>
       <div class="row">
         <button class="btn main" id="addCart">加入購物車</button>
         <a class="btn" id="mLink" target="_blank" rel="noopener">商品詳情</a>
@@ -97,6 +110,7 @@ main{padding-bottom:80px}
   <div class="sheet">
     <button class="x" id="cartClose" aria-label="關閉視窗">×</button>
     <div class="body">
+      <div class="mnav"><button type="button" class="goBack">← 返回上一頁</button><button type="button" class="goShop">🛍 回商店</button><a href="home.html">🏠 品牌首頁</a><button type="button" class="goTrack">🔍 訂單查詢</button></div>
       <h2>購物車</h2>
       <div id="cartList"></div>
       <div class="fld">
@@ -119,6 +133,7 @@ main{padding-bottom:80px}
   <div class="sheet">
     <button class="x" id="trackClose" aria-label="關閉視窗">×</button>
     <div class="body">
+      <div class="mnav"><button type="button" class="goBack">← 返回上一頁</button><button type="button" class="goShop">🛍 回商店</button><a href="home.html">🏠 品牌首頁</a><button type="button" class="goTrack">🔍 訂單查詢</button></div>
       <h2>訂單查詢</h2>
       <div class="note">輸入下單後取得的訂單編號，以及下單時填的聯絡電話。</div>
       <div class="fld"><input id="tId" placeholder="訂單編號（例如 O26120812345678）"><input id="tTel" type="tel" placeholder="聯絡電話"></div>
@@ -131,6 +146,7 @@ main{padding-bottom:80px}
   <div class="sheet">
     <button class="x" id="doneClose" aria-label="關閉視窗">×</button>
     <div class="body">
+      <div class="mnav"><button type="button" class="goBack">← 返回上一頁</button><button type="button" class="goShop">🛍 回商店</button><a href="home.html">🏠 品牌首頁</a><button type="button" class="goTrack">🔍 訂單查詢</button></div>
       <h2>✅ 訂單已送出</h2>
       <div id="doneInfo"></div>
       <div class="row" style="margin-top:14px">
@@ -144,7 +160,7 @@ main{padding-bottom:80px}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 /* ====== 只需要改這四個設定 ====== */
-const ORDER_API = "https://script.google.com/macros/s/AKfycbxT9knbZeY154LRRTGXAAY0RkllvdvyBd_5XHQO-4L_H60j9Uatrec3AyYlMeIb6ORg/exec";             // Apps Script 網頁應用程式網址（結尾 /exec）
+const ORDER_API = "https://script.google.com/macros/s/AKfycbyTPbzkrDFfOegi6fF1EYnTcGFtyzwYoinZYjmgIRZe0t_CEgmDZsy7X4mtCe-lNUSY/exec";             // Apps Script 網頁應用程式網址（結尾 /exec）
 const SHEET_ID = "1WORW6vhDQQtQJ4xY21_Sjmvxl3hUWg8xJyBqObPc6NQ";            // Google 試算表 ID（商品、訂單、估價單都在這一份）
 const SHEET_NAME = "商品";       // ★商品所在「分頁」的名稱，必須與試算表底部分頁名稱完全相同；欄位：id,name,price,image,link,desc
 const LIFF_ID = "https://liff.line.me/2013019796-wlssbuLD";             // LINE Developers 取得的 LIFF ID；只用網頁、不用 LINE 可留空 ""
@@ -261,24 +277,12 @@ try{ cart = JSON.parse(localStorage.getItem("cart") || "[]"); }catch(e){}
 const PROFILE = [["fOwner","owner"],["fTax","tax"],["fName","name"],["fTel","tel"]];
 try{ const pf = JSON.parse(localStorage.getItem("profile") || "{}"); PROFILE.forEach(([id, k]) => { if (pf[k] && $(id)) $(id).value = pf[k]; }); }catch(e){}
 function saveProfile(){ try{ const pf = {}; PROFILE.forEach(([id, k]) => pf[k] = $(id).value.trim()); localStorage.setItem("profile", JSON.stringify(pf)); }catch(e){} }
-// ---- 訂貨日期／取貨日期 ----
-// 取貨日 = 訂貨日 + 7 天；若在例假日訂貨，從下一個上班日起算 7 天；落在例假日則順延到下一個上班日
-const HOLIDAYS = ["2027-01-01"];   // 國定假日（yyyy-mm-dd）；週六、週日已自動視為例假日，其餘假日請自行補上（需與 Code.gs 的 HOLIDAYS 相同）
-const NOTE = "訂貨後 7 天內取貨（例假日除外）";
-const dstr = d => d.toISOString().slice(0, 10);
-const isOff = d => d.getUTCDay() === 0 || d.getUTCDay() === 6 || HOLIDAYS.indexOf(dstr(d)) >= 0;
-function calcDue(s){
-  const [y, m, d] = s.split("-").map(Number);
-  let a = new Date(Date.UTC(y, m - 1, d));
-  while (isOff(a)) a = new Date(a.getTime() + 864e5);
-  a = new Date(a.getTime() + 7 * 864e5);
-  while (isOff(a)) a = new Date(a.getTime() + 864e5);
-  return dstr(a);
-}
+// ---- 訂貨日期／出貨時間 ----
+// 出貨時間：收到付款後三天內（遇例假日延後）；不再計算取貨日期
+const NOTE = "出貨時間：收到付款後三天內（遇例假日延後）";
 const todayTW = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10);   // 台北時間
 function showDates(){
-  const q = todayTW(), due = calcDue(q);
-  $("dateInfo").innerHTML = "訂貨日期：<b>" + q + "</b>" + (isOff(new Date(q + "T00:00:00Z")) ? "（例假日，自下一個上班日起算）" : "") + "<br>預定取貨日期：<b>" + due + "</b>前<br>" + NOTE;
+  $("dateInfo").innerHTML = "訂貨日期：<b>" + todayTW() + "</b><br>" + NOTE;
 }
 const num = s => Number(String(s).replace(/[^\d.]/g, "")) || 0;
 const total = () => cart.reduce((a,c) => a + num(c.price) * c.qty, 0);
@@ -347,9 +351,9 @@ $("checkout").onclick = async () => {
   try{ localStorage.setItem("lastOrder", JSON.stringify({id: r.id, tel})); }catch(e){}
   cart = []; saveCart(); closeModal();
   if (inLine()){   // LINE 內：把訂單文字傳到目前聊天室（和舊版一樣），然後關閉視窗
-    const q = r.quoteDate || todayTW(), due = r.deliveryDate || calcDue(q);
+    const q = r.quoteDate || todayTW();
     const text = "【訂單】 " + r.id + "\nLINE 名稱：" + (lineName || "（未取得）") + "\n公司行號：" + owner + (tax ? "\n統編：" + tax : "") +
-      "\n交貨地址：" + place + "\n聯絡人：" + nm + "　聯絡電話：" + tel + "\n訂貨日期：" + q + "\n預定取貨日期：" + due + "前\n" + NOTE + "\n" +
+      "\n交貨地址：" + place + "\n聯絡人：" + nm + "　聯絡電話：" + tel + "\n訂貨日期：" + q + "\n" + NOTE + "\n" +
       lines.map(l => l.name + " x" + l.qty + "　NT$ " + l.price).join("\n") + "\n合計（含稅）：NT$ " + r.amount;
     try{ await liff.sendMessages([{type:"text", text}]); liff.closeWindow(); return; }catch(e){ console.error(e); }
   }
@@ -358,9 +362,9 @@ $("checkout").onclick = async () => {
 function showDone(r, mail){
   const box = $("doneInfo"); box.innerHTML = "";
   const add = (k, val) => { const d = document.createElement("div"); d.className = "stat"; const a = document.createElement("span"), b = document.createElement("b"); a.textContent = k; b.textContent = val; d.append(a, b); box.append(d); };
-  add("訂單編號", r.id); add("訂貨日期", r.quoteDate || ""); add("預定取貨日期", (r.deliveryDate || "") + " 前"); add("合計（含稅）", "NT$ " + r.amount);
+  add("訂單編號", r.id); add("訂貨日期", r.quoteDate || ""); add("出貨時間", "收到付款後三天內（遇例假日延後）"); add("合計（含稅）", "NT$ " + r.amount);
   const n = document.createElement("p"); n.className = "note"; n.style.marginTop = "10px";
-  n.textContent = (mail && r.emailed ? "已寄出確認信到 " + mail + "。" : "") + (r.line ? "訂單狀態更新會用 LINE 通知您。" : (!mail ? "未留 Email，不會收到通知信。" : "")) + "請記下訂單編號，之後可用「訂單編號＋聯絡電話」查詢進度。" + NOTE;
+  n.textContent = (mail && r.emailed ? "已寄出確認信到 " + mail + "。" : "") + (r.line ? "訂單狀態更新會用 LINE 通知您。" : (!mail ? "未留 Email，不會收到通知信。" : "")) + "請記下訂單編號，之後可用「訂單編號＋聯絡電話」查詢進度。";
   box.append(n);
   $("copyId").onclick = async () => { try{ await navigator.clipboard.writeText(r.id); $("copyId").textContent = "已複製 ✓"; }catch(e){ $("copyId").textContent = r.id; } };
   $("doneTrack").onclick = () => { closeModal(); openTrack(); $("trackGo").click(); };
@@ -390,11 +394,17 @@ $("trackGo").onclick = async () => {
   const o = r.order; out.innerHTML = "";
   const row = (k, val, ok) => { const d = document.createElement("div"); d.className = "stat" + (ok ? " ok" : ""); const a = document.createElement("span"), b = document.createElement("b"); a.textContent = k; b.textContent = val; d.append(a, b); out.append(d); };
   row("訂單編號", o.id); row("下單時間", o["time"]);
-  [["接單", "已接單"], ["繳費", "已繳費"], ["出貨", "已出貨"]].forEach(([k, done]) => row(k === "出貨" ? "出貨／取貨" : k, (o[k] === done ? "✅ " : "⏳ ") + o[k], o[k] === done));
-  row("預定取貨日期", (o.due || "-") + (o.due ? " 前" : ""));
+  [["接單", "已接單", "未接單"], ["繳費", "已繳費", "未繳費"], ["出貨", "已出貨", "未出貨"], ["取貨", "已取貨", "未取貨"]].forEach(([k, done, no]) => { const v = o[k] || no; row(k, (v === done ? "✅ " : "⏳ ") + v, v === done); });
+  row("出貨時間", "收到付款後三天內（遇例假日延後）");
   const it = document.createElement("div"); it.className = "tkline"; it.textContent = o.items; out.append(it);
   row("合計（含稅）", "NT$ " + o.amount);
 };
+
+// 返回／上方選單
+$("backPage").onclick = () => { if (document.querySelector(".modal2.open,#modal.open")) closeModal(); else if (history.length > 1) history.back(); else location.href = "home.html"; };
+$("navTrack").onclick = e => { e.preventDefault(); closeModal(); openTrack(); };
+document.querySelectorAll(".goBack,.goShop").forEach(b => b.onclick = closeModal);
+document.querySelectorAll(".goTrack").forEach(b => b.onclick = () => { closeModal(); openTrack(); });
 
 // 分享商品：支援的瀏覽器／手機用系統分享選單，否則複製連結
 $("shareBtn").onclick = async () => {
