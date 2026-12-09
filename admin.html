@@ -38,12 +38,16 @@ button{cursor:pointer}
 .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tr{background:var(--line);border-radius:4px;height:10px}.tr i{display:block;height:100%;background:var(--brand);border-radius:4px}
 .r em{font-style:normal;text-align:right}
+
+.topnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:9;background:var(--bg);padding:8px 0;margin:-8px 0 8px}
+.topnav a,.topnav button{font:inherit;font-size:.9rem;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="topnav" aria-label="上方選單"><button type="button" id="backPage">← 返回上一頁</button><a href="index.html">🛍 線上商店</a><a href="home.html">🏠 品牌首頁</a><button type="button" id="toTop">↑ 回頂端</button></div>
   <div class="hd"><h1>訂單管理 <small id="ver" style="font-size:.7rem;color:var(--sub);font-weight:400"></small></h1><button class="chip" id="closeWin">登出</button></div>
-  <div style="font-size:.8rem;color:var(--sub);margin:-4px 0 10px">訂貨後 7 天內取貨（例假日除外）</div>
+  <div style="font-size:.8rem;color:var(--sub);margin:-4px 0 10px">出貨時間：收到付款後三天內（遇例假日延後）</div>
   <div id="login" class="bar"><input id="api" placeholder="Apps Script 網址（只需輸入一次）" hidden style="flex-basis:100%"><input id="key" type="password" placeholder="管理密碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="chip" id="eye" type="button">顯示</button><button class="chip" id="go">登入</button></div>
   <div id="app" hidden>
     <div class="bar" id="chips"></div>
@@ -55,15 +59,15 @@ button{cursor:pointer}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）；只用網頁可留空 ""
-const API = "https://script.google.com/macros/s/AKfycbxT9knbZeY154LRRTGXAAY0RkllvdvyBd_5XHQO-4L_H60j9Uatrec3AyYlMeIb6ORg/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
+const API = "https://script.google.com/macros/s/AKfycbyTPbzkrDFfOegi6fF1EYnTcGFtyzwYoinZYjmgIRZe0t_CEgmDZsy7X4mtCe-lNUSY/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
 </script>
 <script>
 const PAGE_VER = "2026-12-06";
 document.getElementById("ver").textContent = "v" + PAGE_VER;
 let apiUrl = API || localStorage.getItem("api") || "";
 const $ = id => document.getElementById(id);
-const FIELDS = [["接單","待接單","已接單"],["繳費","未繳費","已繳費"],["出貨","未出貨","已出貨"]];
-const FILTERS = ["全部","待接單","未繳費","未出貨","已完成"];
+const FIELDS = [["接單","待接單","已接單"],["繳費","未繳費","已繳費"],["出貨","未出貨","已出貨"],["取貨","未取貨","已取貨"]];
+const FILTERS = ["全部","待接單","未繳費","未出貨","未取貨","已完成"];
 let known = null, newCount = 0;
 let key = sessionStorage.getItem("k") || "", orders = [], lines = [], lineMap = {}, flt = "全部", cflt = "全部", tab = "訂單", per = "本月";
 
@@ -118,8 +122,9 @@ function pass(o){
   if (cflt !== "全部" && !orderLines(o).some(l => (l.cat || "未分類") === cflt)) return false;
   if (flt === "待接單") return o["接單"] === "待接單";
   if (flt === "未繳費") return o["繳費"] === "未繳費";
-  if (flt === "未出貨") return o["出貨"] === "未出貨";
-  if (flt === "已完成") return o["接單"] === "已接單" && o["繳費"] === "已繳費" && o["出貨"] === "已出貨";
+  if (flt === "未出貨") return (o["出貨"] || "未出貨") === "未出貨";
+  if (flt === "未取貨") return (o["取貨"] || "未取貨") === "未取貨";
+  if (flt === "已完成") return o["接單"] === "已接單" && o["繳費"] === "已繳費" && o["出貨"] === "已出貨" && o["取貨"] === "已取貨";
   return true;
 }
 function render(){
@@ -134,16 +139,16 @@ function render(){
     d.querySelector(".tm").textContent = o["時間"];
     d.querySelector(".items").textContent = o["品項"];
     d.querySelector(".tot").textContent = "合計 NT$ " + o["金額"];
-    const ev = [o["業主"] && "業主：" + o["業主"] + (o["統編"] ? "（統編 " + o["統編"] + "）" : ""), o["報價日期"] && "訂貨日期：" + o["報價日期"], o["預定交貨日期"] && "預定取貨：" + o["預定交貨日期"] + "前"].filter(Boolean);
+    const ev = [o["業主"] && "業主：" + o["業主"] + (o["統編"] ? "（統編 " + o["統編"] + "）" : ""), o["報價日期"] && "訂貨日期：" + o["報價日期"], "出貨時間：收到付款後三天內（遇例假日延後）"].filter(Boolean);
     d.querySelector(".ev").textContent = ev.join("　"); d.querySelector(".ev").hidden = !ev.length;
     d.querySelector(".nm").textContent = "聯絡人：" + o["姓名"] + "　" + o["電話"];
     d.querySelector(".ad").textContent = "地點：" + o["地址"];
     d.querySelector(".ln").textContent = o["Email"] ? "Email：" + o["Email"] : (o["LINE名稱"] && o["LINE名稱"] !== "網頁下單" ? "LINE：" + o["LINE名稱"] : "未留 Email");
     FIELDS.forEach(([f, no, yes]) => {
       const b = document.createElement("button");
-      b.textContent = o[f]; if (o[f] === yes) b.className = "done";
+      const cur = o[f] || no; b.textContent = cur; if (cur === yes) b.className = "done";
       b.onclick = async () => {
-        const v = o[f] === yes ? no : yes;
+        const v = (o[f] || no) === yes ? no : yes;
         b.disabled = true;
         try{
           const r = await call({action:"update", id:o["訂單編號"], field:f, value:v});
@@ -196,7 +201,7 @@ function stats(box){
   const g = box.appendChild(el("div", "kpi"));
   [["訂單數", rows.length], ["營業額", "$" + N(total)], ["已收款", "$" + N(paid)], ["未收款", "$" + N(total - paid)],
    ["平均客單", "$" + N(rows.length ? total / rows.length : 0)], ["待接單", rows.filter(o => o["接單"] === "待接單").length],
-   ["未出貨", rows.filter(o => o["出貨"] === "未出貨").length]].forEach(([k, v]) => { const c = el("div", "k"); c.append(el("b", "", v), el("span", "", k)); g.append(c); });
+   ["未出貨", rows.filter(o => (o["出貨"] || "未出貨") === "未出貨").length], ["未取貨", rows.filter(o => (o["取貨"] || "未取貨") === "未取貨").length]].forEach(([k, v]) => { const c = el("div", "k"); c.append(el("b", "", v), el("span", "", k)); g.append(c); });
   const d = new Map();
   rows.slice().reverse().forEach(o => { const k = o["時間"].slice(0,5), x = d.get(k) || [0, 0]; x[0]++; x[1] += Number(o["金額"]) || 0; d.set(k, x); });
   panel(box, "每日營業額（近 14 天）", [...d].slice(-14).map(([k, x]) => [k, x[1], "$" + N(x[1]) + "／" + x[0] + "單"]));
@@ -212,6 +217,8 @@ function stats(box){
   panel(box, "熱銷商品（件數）", top(pm, v => v + " 件"));
   panel(box, "客戶消費排行", top(cm, v => "$" + N(v)));
 }
+$("backPage").onclick = () => { if (tab === "統計"){ tab = "訂單"; chips(); render(); } else if (history.length > 1) history.back(); else location.href = "index.html"; };
+$("toTop").onclick = () => window.scrollTo({top:0, behavior:"smooth"});
 // LINE 內：關閉 LIFF 視窗；一般瀏覽器：登出
 $("closeWin").onclick = () => {
   try{ if (window.liff && liff.isInClient()){ liff.closeWindow(); return; } }catch(e){}
