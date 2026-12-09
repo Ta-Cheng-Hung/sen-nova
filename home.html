@@ -170,9 +170,12 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
         <li><a href="#howto">訂購流程</a></li>
         <li><a href="#faq">常見問題</a></li>
         <li><a href="#contact">聯絡我們</a></li>
+        <li><a href="index.html">線上商店</a></li>
+        <li><a href="index.html?track=1">訂單查詢</a></li>
       </ul>
     </nav>
     <div class="tools">
+      <a class="chip" href="#" id="backBtn" hidden>← 上一頁</a>
       <a class="chip hide-m" href="index.html?track=1">🔍 訂單查詢</a>
       <a class="chip" href="index.html?cart=1" aria-label="購物車">🛒 <b id="cartN" data-n="0"></b></a>
       <button id="menuBtn" aria-label="開啟選單" aria-expanded="false">☰</button>
@@ -193,7 +196,7 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
         <a class="btn main" href="#products">選購產品</a>
         <a class="btn" href="#story">認識我們的故事</a>
       </div>
-      <div class="badges"><span>📦 訂貨後 7 天內取貨（例假日除外）</span><span>🔍 線上查詢訂單進度</span><span>🏢 企業可填統編、索取報價單</span></div>
+      <div class="badges"><span>📦 收到付款後三天內出貨（遇例假日延後）</span><span>🔍 線上查詢訂單進度</span><span>🏢 企業可填統編、索取報價單</span></div>
     </div>
     <div class="arch rv"><img src="images/story-house.jpg" alt="埔里山間的老屋與老樹，水泥小徑兩側種滿花草" fetchpriority="high"></div>
   </div>
@@ -256,8 +259,8 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
     <h2 class="sec-title">購買更安心</h2>
     <div class="feat">
       <div class="rv"><div class="ic">🏞️</div><h3>埔里山間製作</h3><p>位於南投縣埔里鎮，工作房、器具與原料處理都在自己的地方完成。</p></div>
-      <div class="rv"><div class="ic">📦</div><h3>交期明確</h3><p>訂貨後 7 天內取貨（例假日除外），下單後會顯示預定取貨日期。</p></div>
-      <div class="rv"><div class="ic">🔍</div><h3>進度可查</h3><p>接單、繳費、出貨狀態都能用「訂單編號＋電話」隨時查詢。</p></div>
+      <div class="rv"><div class="ic">📦</div><h3>交期明確</h3><p>收到付款後三天內出貨（遇例假日延後）。</p></div>
+      <div class="rv"><div class="ic">🔍</div><h3>進度可查</h3><p>接單、繳費、出貨、取貨狀態都能用「訂單編號＋電話」隨時查詢。</p></div>
       <div class="rv"><div class="ic">🏢</div><h3>企業採購</h3><p>下單時可填公司行號與統編，需要報價單請與我們聯絡。</p></div>
     </div>
   </div>
@@ -274,7 +277,7 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
       <li class="rv"><b>填寫資料</b><span>公司行號、交貨地址、聯絡人與電話；Email 選填。</span></li>
       <li class="rv"><b>送出訂單</b><span>取得訂單編號，請妥善記下。</span></li>
       <li class="rv"><b>等待通知</b><span>接單、收款、出貨時以 LINE 或 Email 通知。</span></li>
-      <li class="rv"><b>取貨／查詢</b><span>7 天內取貨；也可隨時線上查詢進度。</span></li>
+      <li class="rv"><b>出貨／取貨</b><span>收到付款後三天內出貨（遇例假日延後）；也可隨時線上查詢進度。</span></li>
     </ol>
     <div class="cta" style="margin-top:28px">
       <a class="btn main" href="#products">開始選購</a>
@@ -288,7 +291,7 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
   <div class="wrap" style="max-width:820px">
     <div class="eyebrow">FAQ</div>
     <h2 class="sec-title">常見問題</h2>
-    <details><summary>下單後多久可以取貨？</summary><p>訂貨後 7 天內取貨（例假日除外）。送出訂單後畫面會顯示預定取貨日期，確認接單時也會再通知您。</p></details>
+    <details><summary>下單後多久出貨？</summary><p>收到付款後三天內出貨（遇例假日延後），出貨時會再通知您。</p></details>
     <details><summary>需要註冊會員或加 LINE 才能訂購嗎？</summary><p>不需要。直接在網頁下單即可；若在 LINE 裡開啟商店，訂單也會一併傳到聊天室。建議填寫 Email，才能收到訂單通知信。</p></details>
     <details><summary>怎麼查詢訂單進度？</summary><p>點選頁面上方的「訂單查詢」，輸入訂單編號與下單時填寫的聯絡電話，就能看到接單、繳費、出貨狀態。</p></details>
     <details><summary>公司可以開統編、索取報價單嗎？</summary><p>可以。下單時填寫公司行號與統編，需要報價單請透過電話與我們聯絡。</p></details>
@@ -310,7 +313,7 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
       <dl>
         <dt>電話</dt><dd><a href="tel:0905372217">0905-372-217</a></dd>
         <dt>地址</dt><dd>南投縣埔里鎮蜈蚣里5鄰鯉魚路1之1號</dd>
-        <dt>取貨說明</dt><dd>訂貨後 7 天內（例假日除外）</dd>
+        <dt>出貨說明</dt><dd>收到付款後三天內（遇例假日延後）</dd>
       </dl>
       <div class="cta">
         <a class="btn main" href="tel:0905372217">📞 撥打電話</a>
@@ -420,6 +423,11 @@ function renderGrid(){
     $("grid").innerHTML = "";
     $("pmsg").innerHTML = '目前無法載入商品列表，請直接前往<a href="' + SHOP + '"><b>線上商店</b></a>選購。';
   }
+})();
+</script>
+<script>
+(function(){var b=document.getElementById("backBtn");if(!b)return;
+ if(history.length>1&&document.referrer){b.hidden=false;b.onclick=function(e){e.preventDefault();history.back();};}
 })();
 </script>
 </body>
