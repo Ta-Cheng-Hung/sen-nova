@@ -63,17 +63,17 @@ nav a:hover{border-color:var(--gold)}
 
 /* Hero */
 .hero{padding:56px 0 90px;background:radial-gradient(1000px 420px at 85% 10%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 70%)}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:center}
 .hero h1{font-size:clamp(2.1rem,5vw,3.4rem);font-weight:900;letter-spacing:.03em}
 .hero h1 em{font-style:normal;color:var(--wood)}
 .hero p{color:var(--sub);font-size:1.08rem;max-width:30rem;margin:20px 0 30px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
-.arch{border-radius:260px 260px 22px 22px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:4/5;background:var(--soft);position:relative}
+.arch{border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:var(--soft);position:relative}
 .arch::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.arch img{width:100%;height:100%;object-fit:cover}
+.arch img{width:100%;height:auto;display:block}
 .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px;font-size:.85rem;color:var(--sub)}
 .badges span{border:1px dashed var(--line);border-radius:999px;padding:3px 12px}
-@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:30px}.arch{max-width:380px;margin:0 auto}}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:30px}.arch{max-width:none;margin:0 auto}}
 
 /* 品牌故事 */
 .chapter{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:84px}
@@ -228,16 +228,18 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
         <p>這樣的日常很樸實，卻讓每一份產品都帶著人的溫度。</p>
       </div>
     </div>
+
+    <div class="chapter rv">
+      <div class="ph"><img src="images/drying-rack.jpg" alt="木框層架上一層層放置待乾燥的原料" loading="lazy"></div>
+      <div>
+        <div class="no">03</div>
+        <h3>時間，是最重要的原料</h3>
+        <p>木框一層一層放上層架，靜靜等待。有些事急不來，我們願意慢慢來。</p>
+        <p>等待，是為了讓每一份原料都有足夠的時間，慢慢成為好東西。</p>
+      </div>
+    </div>
   </div>
 </section>
-
-<!-- ===== 時間橫幅 ===== -->
-<div class="banner rv" style="background-image:url('images/drying-rack.jpg')" role="img" aria-label="木框層架上一層層放置待乾燥的原料">
-  <div class="wrap">
-    <h2>時間，是最重要的原料</h2>
-    <p>木框一層一層放上層架，靜靜等待。有些事急不來，我們願意慢慢來。</p>
-  </div>
-</div>
 
 <!-- ===== 產品與購買（資料來自同一份 Google 試算表） ===== -->
 <section id="products">
