@@ -73,6 +73,7 @@ main{padding-bottom:80px}
   <a href="home.html">🏠 品牌首頁</a>
   <a href="index.html">🛍 線上商店</a>
   <a href="#" id="navTrack">🔍 訂單查詢</a>
+  <a href="#" id="navAi" class="only-m">💬 產品小幫手</a>
 </nav>
 <header>
   <h1><a href="home.html" style="color:inherit;text-decoration:none" title="回品牌首頁">千早有限公司</a></h1>
@@ -160,7 +161,7 @@ main{padding-bottom:80px}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 /* ====== 只需要改這四個設定 ====== */
-const ORDER_API = "https://script.google.com/macros/s/AKfycby-WUuTtSqFlODE9kr6QrEOI93hlVxCqgcu_toHTk0k4h3jscpg8df0N8a_p7jyC6SP/exec";             // Apps Script 網頁應用程式網址（結尾 /exec）
+const ORDER_API = "https://script.google.com/macros/s/AKfycbxDEGx_qLRP8AZ1oPIfbHMq2IJ4V_D3gzmGTF_LUSUpQHlNP7SzECWGWVqsm0Lnfxme/exec";             // Apps Script 網頁應用程式網址（結尾 /exec）
 const SHEET_ID = "1WORW6vhDQQtQJ4xY21_Sjmvxl3hUWg8xJyBqObPc6NQ";            // Google 試算表 ID（商品、訂單、估價單都在這一份）
 const SHEET_NAME = "商品";       // ★商品所在「分頁」的名稱，必須與試算表底部分頁名稱完全相同；欄位：id,name,price,image,link,desc
 const LIFF_ID = "https://liff.line.me/2013019796-wlssbuLD";             // LINE Developers 取得的 LIFF ID；只用網頁、不用 LINE 可留空 ""
@@ -401,7 +402,7 @@ $("trackGo").onclick = async () => {
 };
 
 // 返回／上方選單
-$("backPage").onclick = () => { if (document.querySelector(".modal2.open,#modal.open")) closeModal(); else if ((function(){ try{ return !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; }catch(e){ return false; } })()) history.back(); else location.href = "home.html"; };
+$("backPage").onclick = () => { if (document.querySelector(".modal2.open,#modal.open")) closeModal(); else if ((function(){ try{ return !/Line\//i.test(navigator.userAgent) && !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; }catch(e){ return false; } })()) history.back(); else location.href = "home.html"; };
 $("navTrack").onclick = e => { e.preventDefault(); closeModal(); openTrack(); };
 document.querySelectorAll(".goBack,.goShop").forEach(b => b.onclick = closeModal);
 document.querySelectorAll(".goTrack").forEach(b => b.onclick = () => { closeModal(); openTrack(); });
@@ -463,6 +464,8 @@ async function initLine(){
 
 <!-- ===== AI 產品小幫手（Gemini）===== -->
 <style>
+.topnav .only-m{display:none}
+@media (max-width:860px){.topnav .only-m{display:inline-block}#aiFab{display:none}}
 #aiFab{position:fixed;right:16px;bottom:16px;z-index:70;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:600;color:#fff;background:var(--accent,#2b4de0);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 #aiBox{position:fixed;right:16px;bottom:16px;z-index:71;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 32px));display:none;flex-direction:column;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden}
 #aiBox.open{display:flex}
@@ -506,6 +509,7 @@ async function initLine(){
     }catch(e){ w.textContent="連線失敗，請稍後再試。"; }
     busy=false; log.scrollTop=log.scrollHeight;
   }
+  window.aiOpen=open; var na=document.getElementById("navAi"); if(na) na.onclick=function(e){e.preventDefault();open();};
   fab.onclick=open; document.getElementById("aiClose").onclick=close;
   document.getElementById("aiSend").onclick=function(){send();};
   inp.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); send(); } });
