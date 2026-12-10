@@ -266,10 +266,9 @@ html.in-line #lineBar{display:block}
 <button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回到 LINE</button>
 <script>
 (function(){
-  // 在 LINE 內建瀏覽器顯示；也可在網址後加 ?line=1 強制顯示（測試用），之後同一分頁內持續顯示
-  var ua=navigator.userAgent||"", forced=false;
-  try{ if(/[?&]line=1\b/.test(location.search)) sessionStorage.setItem("inLine","1"); forced=sessionStorage.getItem("inLine")==="1"; }catch(e){}
-  var inLine = /\bLine\//i.test(ua) || /\bLIFF\b/i.test(ua) || (window.liff && liff.isInClient && (function(){try{return liff.isInClient();}catch(e){return false;}})()) || forced;
+  // 只在手機 LINE 內開啟（LINE BOT／圖文選單／LIFF）時顯示；一般網頁版（電腦、手機瀏覽器）完全不顯示
+  try{ sessionStorage.removeItem("inLine"); }catch(e){}      // 清掉先前測試用的強制顯示記號
+  var inLine = /\bLine\//i.test(navigator.userAgent||"");
   if(!inLine) return;
   document.documentElement.classList.add("in-line");
   function toLine(){
