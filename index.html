@@ -531,8 +531,8 @@ async function initLine(){
   var box=document.getElementById("aiBox"), log=document.getElementById("aiLog"), inp=document.getElementById("aiIn"), fab=document.getElementById("aiFab");
   var sid = "w" + Math.random().toString(36).slice(2, 12), hist = [], busy = false;
   function add(cls, t){ var d=document.createElement("div"); d.className="m "+cls; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
-  function open(){ var t=document.getElementById("aiTip"); if(t) t.classList.remove("show"); box.classList.add("open"); fab.style.display="none"; if(!log.children.length) add("b","您好！想了解哪一項產品呢？我可以介紹特色、吃法、搭配與保存方式 🙂"); inp.focus(); }
-  function close(){ box.classList.remove("open"); fab.style.display=""; }
+  function open(){ var t=document.getElementById("aiTip"); if(t) t.classList.remove("show"); box.classList.add("open"); document.documentElement.classList.add("ai-open"); fab.style.display="none"; if(!log.children.length) add("b","您好！想了解哪一項產品呢？我可以介紹特色、吃法、搭配與保存方式 🙂"); inp.focus(); }
+  function close(){ document.documentElement.classList.remove("ai-open"); box.classList.remove("open"); fab.style.display=""; }
   async function send(q){
     q = (q||inp.value).trim(); if(!q||busy) return; inp.value=""; busy=true;
     document.getElementById("aiTips").style.display="none";
@@ -565,6 +565,7 @@ async function initLine(){
 #lineClose{display:none;position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;border:0;border-radius:999px;padding:14px 22px;font:inherit;font-size:1.05rem;font-weight:700;color:#fff;background:#06c755;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
 #lineBar{display:none;width:100%;box-sizing:border-box;border:0;padding:14px 16px;font:inherit;font-size:1.1rem;font-weight:700;color:#fff;background:#06c755;text-align:left;cursor:pointer}
 html.in-line #lineClose{display:block}
+html.ai-open #lineClose{display:none !important}        /* 小幫手對話框打開時，隱藏「回主選單」按鈕，避免擋住輸入欄 */
 html.in-line #lineBar{display:block}
 </style>
 <button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回主選單</button>
