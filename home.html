@@ -429,7 +429,8 @@ function renderGrid(){
 </script>
 <script>
 (function(){var b=document.getElementById("backBtn");if(!b)return;
- if(history.length>1&&document.referrer){b.hidden=false;b.onclick=function(e){e.preventDefault();history.back();};}
+ var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1;}catch(e){}
+ if(same){b.hidden=false;b.onclick=function(e){e.preventDefault();history.back();};}
 })();
 </script>
 
