@@ -302,6 +302,7 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
     <details><summary>公司可以開統編、索取報價單嗎？</summary><p>可以。下單時填寫公司行號與統編，需要報價單請透過電話與我們聯絡。</p></details>
     <details><summary>付款方式為何？</summary><p>訂單確認後，我們會依通知說明繳費方式，繳費狀態可在「訂單查詢」中看到。</p></details>
     <details><summary>產品可以取代藥品嗎？</summary><p>不行。產品屬食品，並非藥品，無法取代正規醫療。個人體質不同，使用前請詳閱標示；如有特殊狀況，請先諮詢醫師或專業人員。</p></details>
+    <div class="cta" style="margin-top:22px"><button type="button" class="btn main" onclick="window.aiOpen&&window.aiOpen()">💬 問產品小幫手</button></div>
   </div>
 </section>
 
@@ -437,7 +438,85 @@ function renderGrid(){
 })();
 </script>
 
-<script src="ai-widget.js?v=1" defer></script>
+<!-- ===== AI 產品小幫手（Gemini）===== -->
+<style>
+
+.only-m{display:none}
+@media (max-width:860px){.only-m{display:list-item}}
+#admMask{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+#admMask.open{display:flex}
+#admBox{background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);border-radius:16px;padding:22px;width:min(360px,100%);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#admBox h3{margin:0 0 6px}#admBox p{margin:0 0 12px;font-size:.85rem;opacity:.7}
+#admBox input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:transparent;color:inherit}
+#admBox .r{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+#admBox button{font:inherit;padding:8px 16px;border-radius:999px;border:1px solid var(--line,#ddd);background:none;color:inherit;cursor:pointer}
+#admBox button.go{background:var(--accent,#2b4de0);border-color:transparent;color:#fff}
+#admErr{color:#c0392b;font-size:.85rem;min-height:1.2em;margin-top:8px}
+#aiFab{position:fixed;right:16px;bottom:16px;z-index:70;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:600;color:#fff;background:var(--accent,#2b4de0);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+#aiTip{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:70;max-width:230px;padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:.88rem;line-height:1.5;cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s,transform .3s}
+#aiTip.show{opacity:1;transform:none;pointer-events:auto}
+@media (max-width:860px){#aiFab{padding:11px 16px;font-size:.92rem;bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+#aiBox{position:fixed;right:16px;bottom:16px;z-index:71;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 32px));display:none;flex-direction:column;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden}
+#aiBox.open{display:flex}
+#aiBox .ah{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line,#ddd);font-weight:700}
+#aiBox .ah button{border:0;background:none;font-size:1.3rem;cursor:pointer;color:inherit}
+#aiLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:.95rem;line-height:1.6}
+#aiLog .m{max-width:88%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+#aiLog .u{align-self:flex-end;background:var(--accent,#2b4de0);color:#fff}
+#aiLog .b{align-self:flex-start;background:rgba(127,127,127,.15)}
+#aiBox .tips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#aiBox .tips button{font:inherit;font-size:.8rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#ddd);background:none;color:inherit;cursor:pointer}
+#aiBox .af{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line,#ddd)}
+#aiBox .af input{flex:1;font:inherit;padding:8px 12px;border:1px solid var(--line,#ddd);border-radius:999px;background:transparent;color:inherit;min-width:0}
+#aiBox .af button{font:inherit;border:0;border-radius:999px;padding:8px 16px;background:var(--accent,#2b4de0);color:#fff;cursor:pointer}
+#aiBox .note{font-size:.72rem;opacity:.65;padding:0 12px 8px}
+
+.topnav .only-m{display:none}
+@media (max-width:860px){.topnav .only-m{display:inline-block}}
+</style>
+<button type="button" id="aiFab" aria-label="開啟產品小幫手">💬 產品小幫手</button>
+<div id="aiBox" role="dialog" aria-label="產品小幫手">
+  <div class="ah"><span>💬 產品小幫手</span><button type="button" id="aiClose" aria-label="關閉">×</button></div>
+  <div id="aiLog"></div>
+  <div class="tips" id="aiTips"><button type="button">這個產品適合怎麼吃？</button><button type="button">有什麼搭配建議？</button><button type="button">怎麼保存比較好？</button></div>
+  <div class="note">AI 回覆僅供參考，非醫療建議；產品不具療效，身體不適或正在用藥請諮詢醫師。</div>
+  <div class="af"><input id="aiIn" maxlength="300" placeholder="想問產品的特色、用法或建議…" autocomplete="off"><button type="button" id="aiSend">送出</button></div>
+</div>
+<script>
+(function(){
+(function(){
+  var API = "https://script.google.com/macros/s/AKfycbzIMwI8rKwa3KrMYu8hG3iItMu79YTK_1lHKHnGY429Qgt9XSgQ3Z0dFKMHQ_j6aWnb/exec";
+  var box=document.getElementById("aiBox"), log=document.getElementById("aiLog"), inp=document.getElementById("aiIn"), fab=document.getElementById("aiFab");
+  var sid = "w" + Math.random().toString(36).slice(2, 12), hist = [], busy = false;
+  function add(cls, t){ var d=document.createElement("div"); d.className="m "+cls; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
+  function open(){ var t=document.getElementById("aiTip"); if(t) t.classList.remove("show"); box.classList.add("open"); fab.style.display="none"; if(!log.children.length) add("b","您好！想了解哪一項產品呢？我可以介紹特色、吃法、搭配與保存方式 🙂"); inp.focus(); }
+  function close(){ box.classList.remove("open"); fab.style.display=""; }
+  async function send(q){
+    q = (q||inp.value).trim(); if(!q||busy) return; inp.value=""; busy=true;
+    document.getElementById("aiTips").style.display="none";
+    add("u",q); var w=add("b","思考中…");
+    try{
+      var r = await fetch(API,{method:"POST",body:JSON.stringify({action:"ask",q:q,sid:sid,history:hist.slice(-6)})});
+      var j = await r.json(); var a = j.answer || "小幫手暫時無法回答，請稍後再試。";
+      w.textContent=a; if(j.ok){ hist.push({role:"user",text:q},{role:"model",text:a}); }
+    }catch(e){ w.textContent="連線失敗，請稍後再試。"; }
+    busy=false; log.scrollTop=log.scrollHeight;
+  }
+
+  // 每隔一陣子提示一次（對話框關著時），讓客人隨時想得到可以問
+  var tip=document.createElement("div"); tip.id="aiTip"; tip.textContent="👋 想知道產品怎麼吃、怎麼搭配？問問小幫手"; document.body.appendChild(tip);
+  tip.onclick=function(){ tip.classList.remove("show"); open(); };
+  function pulse(){ if(!box.classList.contains("open") && !document.querySelector(".modal2.open,#modal.open")){ tip.classList.add("show"); setTimeout(function(){ tip.classList.remove("show"); },7000); } }
+  setTimeout(pulse,4000); setInterval(pulse,45000);
+  window.aiOpen=open;
+  ["aiMenu","navAi"].forEach(function(id){ var el=document.getElementById(id); if(el) el.onclick=function(e){ e.preventDefault(); open(); }; });   // 首頁選單、商店頁上方橫列的入口
+  fab.onclick=open; document.getElementById("aiClose").onclick=close;
+  document.getElementById("aiSend").onclick=function(){send();};
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); send(); } });
+  document.querySelectorAll("#aiTips button").forEach(function(b){ b.onclick=function(){ send(b.textContent); }; });
+})();
+})();
+</script>
 
 <!-- ===== 管理者登入 ===== -->
 <div id="admMask" role="dialog" aria-label="管理者登入">
@@ -451,7 +530,7 @@ function renderGrid(){
 </div>
 <script>
 (function(){
-  var API = "https://script.google.com/macros/s/AKfycbyHm-UMbhlYTh2Jc_BAreoarmFVmRuWXzPD2v9IW9ZJ9G9ggyyH0rwiXFKt7pTmEBBl/exec";
+  var API = "https://script.google.com/macros/s/AKfycbxT9knbZeY154LRRTGXAAY0RkllvdvyBd_5XHQO-4L_H60j9Uatrec3AyYlMeIb6ORg/exec";
   var mask=document.getElementById("admMask"), key=document.getElementById("admKey"), err=document.getElementById("admErr"), busy=false;
   function open(e){ if(e) e.preventDefault(); err.textContent=""; key.value=""; mask.classList.add("open"); setTimeout(function(){key.focus();},50); }
   function close(){ mask.classList.remove("open"); }
@@ -480,7 +559,7 @@ function renderGrid(){
 html.in-line #lineClose{display:block}
 html.in-line #lineBar{display:block}
 </style>
-<button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回到 LINE</button>
+<button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回主選單</button>
 <script>
 (function(){
   // 只在「從 LINE 進來」時顯示：LINE 內建瀏覽器，或由圖文選單開啟（網址帶 ?from=line，iPhone 會跳到 Safari，所以要靠這個記號）
@@ -494,7 +573,7 @@ html.in-line #lineBar{display:block}
     if(inApp){ try{ window.close(); }catch(e){} setTimeout(function(){ location.href="line://nv/chat"; },300); }  // LINE 內建瀏覽器
     else { location.href="line://nv/chat"; }                                                                      // 外部瀏覽器（Safari／Chrome）：用 LINE 指令切回 LINE
   }
-  var bar=document.createElement("button"); bar.type="button"; bar.id="lineBar"; bar.textContent="✕ 關閉，回到 LINE";
+  var bar=document.createElement("button"); bar.type="button"; bar.id="lineBar"; bar.textContent="✕ 關閉，回到 LINE 主選單";
   document.body.insertBefore(bar, document.body.firstChild);
   bar.onclick=toLine; document.getElementById("lineClose").onclick=toLine;
 })();
