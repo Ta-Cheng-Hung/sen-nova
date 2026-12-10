@@ -519,19 +519,28 @@ async function initLine(){
 
 <!-- ===== LINE 內：關閉並回到 LINE ===== -->
 <style>
-#lineClose{display:none;position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:.9rem;font-weight:600;color:#fff;background:rgba(20,20,20,.82);box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+#lineClose{display:none;position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;border:0;border-radius:999px;padding:14px 22px;font:inherit;font-size:1.05rem;font-weight:700;color:#fff;background:#06c755;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+#lineBar{display:none;width:100%;box-sizing:border-box;border:0;padding:14px 16px;font:inherit;font-size:1.1rem;font-weight:700;color:#fff;background:#06c755;text-align:left;cursor:pointer}
 html.in-line #lineClose{display:block}
+html.in-line #lineBar{display:block}
 </style>
 <button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回到 LINE</button>
 <script>
 (function(){
-  if(!/Line\//i.test(navigator.userAgent)) return;          // 只在 LINE 內建瀏覽器顯示
+  // 在 LINE 內建瀏覽器顯示；也可在網址後加 ?line=1 強制顯示（測試用），之後同一分頁內持續顯示
+  var ua=navigator.userAgent||"", forced=false;
+  try{ if(/[?&]line=1\b/.test(location.search)) sessionStorage.setItem("inLine","1"); forced=sessionStorage.getItem("inLine")==="1"; }catch(e){}
+  var inLine = /\bLine\//i.test(ua) || /\bLIFF\b/i.test(ua) || (window.liff && liff.isInClient && (function(){try{return liff.isInClient();}catch(e){return false;}})()) || forced;
+  if(!inLine) return;
   document.documentElement.classList.add("in-line");
-  document.getElementById("lineClose").onclick=function(){
+  function toLine(){
     try{ if(window.liff && liff.isInClient && liff.isInClient()){ liff.closeWindow(); return; } }catch(e){}   // LIFF：直接關閉視窗
     try{ window.close(); }catch(e){}
     setTimeout(function(){ location.href="line://nv/chat"; },300);                                            // 一般網頁：改用 LINE 指令切回聊天室
-  };
+  }
+  var bar=document.createElement("button"); bar.type="button"; bar.id="lineBar"; bar.textContent="✕ 關閉，回到 LINE";
+  document.body.insertBefore(bar, document.body.firstChild);
+  bar.onclick=toLine; document.getElementById("lineClose").onclick=toLine;
 })();
 </script>
 </body>
