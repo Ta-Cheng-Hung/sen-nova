@@ -401,7 +401,7 @@ $("trackGo").onclick = async () => {
 };
 
 // 返回／上方選單
-$("backPage").onclick = () => { if (document.querySelector(".modal2.open,#modal.open")) closeModal(); else if (history.length > 1) history.back(); else location.href = "home.html"; };
+$("backPage").onclick = () => { if (document.querySelector(".modal2.open,#modal.open")) closeModal(); else if ((function(){ try{ return !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; }catch(e){ return false; } })()) history.back(); else location.href = "home.html"; };
 $("navTrack").onclick = e => { e.preventDefault(); closeModal(); openTrack(); };
 document.querySelectorAll(".goBack,.goShop").forEach(b => b.onclick = closeModal);
 document.querySelectorAll(".goTrack").forEach(b => b.onclick = () => { closeModal(); openTrack(); });
