@@ -432,5 +432,57 @@ function renderGrid(){
  if(history.length>1&&document.referrer){b.hidden=false;b.onclick=function(e){e.preventDefault();history.back();};}
 })();
 </script>
+
+<!-- ===== AI 產品小幫手（Gemini）===== -->
+<style>
+#aiFab{position:fixed;right:16px;bottom:16px;z-index:70;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:600;color:#fff;background:var(--accent,#2b4de0);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+#aiBox{position:fixed;right:16px;bottom:16px;z-index:71;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 32px));display:none;flex-direction:column;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden}
+#aiBox.open{display:flex}
+#aiBox .ah{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line,#ddd);font-weight:700}
+#aiBox .ah button{border:0;background:none;font-size:1.3rem;cursor:pointer;color:inherit}
+#aiLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:.95rem;line-height:1.6}
+#aiLog .m{max-width:88%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+#aiLog .u{align-self:flex-end;background:var(--accent,#2b4de0);color:#fff}
+#aiLog .b{align-self:flex-start;background:rgba(127,127,127,.15)}
+#aiBox .tips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#aiBox .tips button{font:inherit;font-size:.8rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#ddd);background:none;color:inherit;cursor:pointer}
+#aiBox .af{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line,#ddd)}
+#aiBox .af input{flex:1;font:inherit;padding:8px 12px;border:1px solid var(--line,#ddd);border-radius:999px;background:transparent;color:inherit;min-width:0}
+#aiBox .af button{font:inherit;border:0;border-radius:999px;padding:8px 16px;background:var(--accent,#2b4de0);color:#fff;cursor:pointer}
+#aiBox .note{font-size:.72rem;opacity:.65;padding:0 12px 8px}
+</style>
+<button type="button" id="aiFab" aria-label="開啟產品小幫手">💬 產品小幫手</button>
+<div id="aiBox" role="dialog" aria-label="產品小幫手">
+  <div class="ah"><span>💬 產品小幫手</span><button type="button" id="aiClose" aria-label="關閉">×</button></div>
+  <div id="aiLog"></div>
+  <div class="tips" id="aiTips"><button type="button">這個產品適合怎麼吃？</button><button type="button">有什麼搭配建議？</button><button type="button">怎麼保存比較好？</button></div>
+  <div class="note">AI 回覆僅供參考，非醫療建議；產品不具療效，身體不適或正在用藥請諮詢醫師。</div>
+  <div class="af"><input id="aiIn" maxlength="300" placeholder="想問產品的特色、用法或建議…" autocomplete="off"><button type="button" id="aiSend">送出</button></div>
+</div>
+<script>
+(function(){
+  var API = "https://script.google.com/macros/s/AKfycby-WUuTtSqFlODE9kr6QrEOI93hlVxCqgcu_toHTk0k4h3jscpg8df0N8a_p7jyC6SP/exec";
+  var box=document.getElementById("aiBox"), log=document.getElementById("aiLog"), inp=document.getElementById("aiIn"), fab=document.getElementById("aiFab");
+  var sid = "w" + Math.random().toString(36).slice(2, 12), hist = [], busy = false;
+  function add(cls, t){ var d=document.createElement("div"); d.className="m "+cls; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
+  function open(){ box.classList.add("open"); fab.style.display="none"; if(!log.children.length) add("b","您好！想了解哪一項產品呢？我可以介紹特色、吃法、搭配與保存方式 🙂"); inp.focus(); }
+  function close(){ box.classList.remove("open"); fab.style.display=""; }
+  async function send(q){
+    q = (q||inp.value).trim(); if(!q||busy) return; inp.value=""; busy=true;
+    document.getElementById("aiTips").style.display="none";
+    add("u",q); var w=add("b","思考中…");
+    try{
+      var r = await fetch(API,{method:"POST",body:JSON.stringify({action:"ask",q:q,sid:sid,history:hist.slice(-6)})});
+      var j = await r.json(); var a = j.answer || "小幫手暫時無法回答，請稍後再試。";
+      w.textContent=a; if(j.ok){ hist.push({role:"user",text:q},{role:"model",text:a}); }
+    }catch(e){ w.textContent="連線失敗，請稍後再試。"; }
+    busy=false; log.scrollTop=log.scrollHeight;
+  }
+  fab.onclick=open; document.getElementById("aiClose").onclick=close;
+  document.getElementById("aiSend").onclick=function(){send();};
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); send(); } });
+  document.querySelectorAll("#aiTips button").forEach(function(b){ b.onclick=function(){ send(b.textContent); }; });
+})();
+</script>
 </body>
 </html>
