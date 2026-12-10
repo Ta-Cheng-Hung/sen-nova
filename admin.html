@@ -59,7 +59,7 @@ button{cursor:pointer}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）；只用網頁可留空 ""
-const API = "https://script.google.com/macros/s/AKfycbyHm-UMbhlYTh2Jc_BAreoarmFVmRuWXzPD2v9IW9ZJ9G9ggyyH0rwiXFKt7pTmEBBl/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
+const API = "https://script.google.com/macros/s/AKfycbzIMwI8rKwa3KrMYu8hG3iItMu79YTK_1lHKHnGY429Qgt9XSgQ3Z0dFKMHQ_j6aWnb/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
 </script>
 <script>
 const PAGE_VER = "2026-12-06";
@@ -263,7 +263,7 @@ else if (key) load();
 html.in-line #lineClose{display:block}
 html.in-line #lineBar{display:block}
 </style>
-<button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回到 LINE</button>
+<button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回主選單</button>
 <script>
 (function(){
   // 只在「從 LINE 進來」時顯示：LINE 內建瀏覽器，或由圖文選單開啟（網址帶 ?from=line，iPhone 會跳到 Safari，所以要靠這個記號）
@@ -277,7 +277,7 @@ html.in-line #lineBar{display:block}
     if(inApp){ try{ window.close(); }catch(e){} setTimeout(function(){ location.href="line://nv/chat"; },300); }  // LINE 內建瀏覽器
     else { location.href="line://nv/chat"; }                                                                      // 外部瀏覽器（Safari／Chrome）：用 LINE 指令切回 LINE
   }
-  var bar=document.createElement("button"); bar.type="button"; bar.id="lineBar"; bar.textContent="✕ 關閉，回到 LINE";
+  var bar=document.createElement("button"); bar.type="button"; bar.id="lineBar"; bar.textContent="✕ 關閉，回到 LINE 主選單";
   document.body.insertBefore(bar, document.body.firstChild);
   bar.onclick=toLine; document.getElementById("lineClose").onclick=toLine;
 })();
