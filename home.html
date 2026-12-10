@@ -172,6 +172,8 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
         <li><a href="#contact">聯絡我們</a></li>
         <li><a href="index.html">線上商店</a></li>
         <li><a href="index.html?track=1">訂單查詢</a></li>
+        <li class="only-m"><a href="#" id="aiMenu">💬 產品小幫手</a></li>
+        <li><a href="#" id="adminLogin">🔐 管理者登入</a></li>
       </ul>
     </nav>
     <div class="tools">
@@ -331,7 +333,7 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
   <div class="wrap">
     <div><b>千早有限公司</b>　南投縣埔里鎮</div>
     <div>
-      <a href="index.html">線上商店</a><a href="index.html?track=1">訂單查詢</a><a href="#faq">常見問題</a><a href="admin.html">管理者登入</a>
+      <a href="index.html">線上商店</a><a href="index.html?track=1">訂單查詢</a><a href="#faq">常見問題</a><a href="admin.html" id="adminLogin2">管理者登入</a>
     </div>
     <small>本網站內容為品牌與產品介紹，產品為食品，非醫療用途、不具治療或預防疾病之效能。© <span id="yr"></span> 千早有限公司</small>
   </div>
@@ -429,13 +431,24 @@ function renderGrid(){
 </script>
 <script>
 (function(){var b=document.getElementById("backBtn");if(!b)return;
- var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1;}catch(e){}
+ var same=false;try{same=!/Line\//i.test(navigator.userAgent)&&!!document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1;}catch(e){}
  if(same){b.hidden=false;b.onclick=function(e){e.preventDefault();history.back();};}
 })();
 </script>
 
 <!-- ===== AI 產品小幫手（Gemini）===== -->
 <style>
+.only-m{display:none}
+@media (max-width:860px){.only-m{display:list-item}#aiFab{display:none}}
+#admMask{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+#admMask.open{display:flex}
+#admBox{background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);border-radius:16px;padding:22px;width:min(360px,100%);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#admBox h3{margin:0 0 6px}#admBox p{margin:0 0 12px;font-size:.85rem;opacity:.7}
+#admBox input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:transparent;color:inherit}
+#admBox .r{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+#admBox button{font:inherit;padding:8px 16px;border-radius:999px;border:1px solid var(--line,#ddd);background:none;color:inherit;cursor:pointer}
+#admBox button.go{background:var(--accent,#2b4de0);border-color:transparent;color:#fff}
+#admErr{color:#c0392b;font-size:.85rem;min-height:1.2em;margin-top:8px}
 #aiFab{position:fixed;right:16px;bottom:16px;z-index:70;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:600;color:#fff;background:var(--accent,#2b4de0);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 #aiBox{position:fixed;right:16px;bottom:16px;z-index:71;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 32px));display:none;flex-direction:column;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden}
 #aiBox.open{display:flex}
@@ -462,7 +475,7 @@ function renderGrid(){
 </div>
 <script>
 (function(){
-  var API = "https://script.google.com/macros/s/AKfycby-WUuTtSqFlODE9kr6QrEOI93hlVxCqgcu_toHTk0k4h3jscpg8df0N8a_p7jyC6SP/exec";
+  var API = "https://script.google.com/macros/s/AKfycbxDEGx_qLRP8AZ1oPIfbHMq2IJ4V_D3gzmGTF_LUSUpQHlNP7SzECWGWVqsm0Lnfxme/exec";
   var box=document.getElementById("aiBox"), log=document.getElementById("aiLog"), inp=document.getElementById("aiIn"), fab=document.getElementById("aiFab");
   var sid = "w" + Math.random().toString(36).slice(2, 12), hist = [], busy = false;
   function add(cls, t){ var d=document.createElement("div"); d.className="m "+cls; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
@@ -479,10 +492,45 @@ function renderGrid(){
     }catch(e){ w.textContent="連線失敗，請稍後再試。"; }
     busy=false; log.scrollTop=log.scrollHeight;
   }
+  window.aiOpen=open; var am=document.getElementById("aiMenu"); if(am) am.onclick=function(e){e.preventDefault();open();};
   fab.onclick=open; document.getElementById("aiClose").onclick=close;
   document.getElementById("aiSend").onclick=function(){send();};
   inp.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); send(); } });
   document.querySelectorAll("#aiTips button").forEach(function(b){ b.onclick=function(){ send(b.textContent); }; });
+})();
+</script>
+
+<!-- ===== 管理者登入 ===== -->
+<div id="admMask" role="dialog" aria-label="管理者登入">
+  <div id="admBox">
+    <h3>🔐 管理者登入</h3>
+    <p>輸入管理密碼後會前往訂單管理後台。</p>
+    <input id="admKey" type="password" placeholder="管理密碼" autocomplete="current-password">
+    <div id="admErr"></div>
+    <div class="r"><button type="button" id="admCancel">取消</button><button type="button" class="go" id="admGo">登入</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  var API = "https://script.google.com/macros/s/AKfycbxT9knbZeY154LRRTGXAAY0RkllvdvyBd_5XHQO-4L_H60j9Uatrec3AyYlMeIb6ORg/exec";
+  var mask=document.getElementById("admMask"), key=document.getElementById("admKey"), err=document.getElementById("admErr"), busy=false;
+  function open(e){ if(e) e.preventDefault(); err.textContent=""; key.value=""; mask.classList.add("open"); setTimeout(function(){key.focus();},50); }
+  function close(){ mask.classList.remove("open"); }
+  async function go(){
+    var k=key.value.trim(); if(!k||busy) return; busy=true; err.textContent="驗證中…";
+    try{
+      var r=await (await fetch(API,{method:"POST",body:JSON.stringify({action:"auth",key:k})})).json();
+      // 舊版伺服器沒有 auth 動作：密碼對時會回 error:"action"，也視為通過
+      if(r.ok || r.error==="action"){ try{ sessionStorage.setItem("k",k); }catch(e){} location.href="admin.html"; return; }
+      err.textContent = r.error==="locked" ? "錯誤次數過多，已暫時鎖定，請 10 分鐘後再試" : "密碼錯誤";
+    }catch(e){ err.textContent="無法連線，請稍後再試"; }
+    busy=false;
+  }
+  ["adminLogin","adminLogin2"].forEach(function(id){ var a=document.getElementById(id); if(a) a.onclick=open; });
+  document.getElementById("admCancel").onclick=close;
+  document.getElementById("admGo").onclick=go;
+  key.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); go(); } });
+  mask.addEventListener("click",function(e){ if(e.target===mask) close(); });
 })();
 </script>
 </body>
