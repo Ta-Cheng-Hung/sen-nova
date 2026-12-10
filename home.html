@@ -76,6 +76,8 @@ nav a:hover{border-color:var(--gold)}
 @media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:30px}.arch{max-width:none;margin:0 auto}}
 
 /* 品牌故事 */
+.story-bg{background:var(--soft)}
+.story-cover,.story-hint{display:none}
 .chapter{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:84px}
 .chapter:last-child{margin-bottom:0}
 .chapter.flip .ph{order:2}
@@ -86,8 +88,28 @@ nav a:hover{border-color:var(--gold)}
 .chapter .no{font:900 3.4rem var(--serif);color:var(--gold);opacity:.55;line-height:1}
 .chapter h3{font-size:1.55rem;margin:4px 0 12px}
 .chapter p{color:var(--sub);margin:0 0 10px}
-@media (max-width:860px){.chapter{grid-template-columns:1fr;gap:28px;margin-bottom:60px}.chapter.flip .ph{order:0}}
-.story-bg{background:var(--soft)}
+@media (max-width:860px){
+  #story .eyebrow,#story .sec-title,#story .lead{display:none}
+  .story-list{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 20px 16px;margin:0 -20px;scrollbar-width:none}
+  .story-list::-webkit-scrollbar{display:none}
+  .story-cover,.chapter{flex:0 0 76vw;max-width:300px;scroll-snap-align:center;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:0;display:flex;flex-direction:column}
+  .story-cover{position:relative;isolation:isolate;background:#2f4a3a url("images/story-house.jpg") center/cover no-repeat;color:#fff;justify-content:center;align-items:center;text-align:center;padding:28px 22px;min-height:380px}
+  .story-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(47,74,58,.86),rgba(34,56,43,.92));z-index:-1}
+  .story-cover .ic{width:62px;height:62px;margin-bottom:14px}
+  .story-cover h3{font:900 1.8rem var(--serif);letter-spacing:.08em}
+  .story-cover .tag{font-size:.82rem;letter-spacing:.12em;opacity:.88;margin:8px 0 16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.28);width:100%}
+  .story-cover p{font-size:.92rem;line-height:1.75;opacity:.95;margin:0}
+  .chapter{background:var(--card);border:1px solid var(--line);gap:0;align-items:stretch}
+  .chapter.flip .ph{order:0}
+  .ph::before{display:none}
+  .ph img{border-radius:0;box-shadow:none;aspect-ratio:16/10}
+  .chapter .t{padding:16px 18px 20px;flex:1;display:flex;flex-direction:column}
+  .chapter .no{font-size:1.25rem;color:var(--wood);opacity:1;margin-right:6px}
+  .chapter h3{font-size:1.15rem;margin:0 0 8px;display:flex;align-items:baseline}
+  .chapter p{font-size:.88rem;line-height:1.65;margin:0 0 6px}
+  .chapter p:last-child{margin-bottom:0}
+  .story-hint{display:block;text-align:center;font-size:.82rem;color:var(--sub);letter-spacing:.1em;margin-top:4px}
+}
 
 /* 時間橫幅 */
 .banner{position:relative;color:#fff;text-align:center;padding:110px 0;background:#2a1d12 center/cover no-repeat;isolation:isolate}
@@ -212,35 +234,47 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
     <h2 class="sec-title">品牌故事</h2>
     <p class="lead" style="max-width:46rem">一切，從這片山間的老屋開始。老樹的枝枒伸過屋簷，碎石小徑通向一間間簡單的工作房——那是我們起家的地方，也是品牌名字的由來。在山裡，日子過得慢，東西才做得扎實。</p>
 
-    <div class="chapter rv">
-      <div class="ph"><img src="images/founder.jpg" alt="創辦人專注調整製作設備" loading="lazy" style="object-position:right center"></div>
-      <div>
-        <div class="no">01</div>
-        <h3>親手調整，每個細節</h3>
-        <p>創辦人總是親自站在設備旁，一個螺絲、一條鏈條地確認。哪裡鬆了、哪裡卡了，手一摸就知道。</p>
-        <p>對器具的在意，就是對產品的在意。這份專注，是品牌最早也最重要的底子。</p>
+    <div class="story-list">
+      <div class="story-cover">
+        <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 30L32 12L54 30"/>
+          <path d="M16 26V52H48V26"/>
+          <rect x="27" y="38" width="10" height="14" fill="currentColor" stroke="none"/>
+        </svg>
+        <h3>品牌故事</h3>
+        <div class="tag">品牌故事 ｜ 千早有限公司</div>
+        <p>一切，從這片山間的老屋開始。<br>在山裡，日子過得慢，東西才做得扎實。</p>
+      </div>
+
+      <div class="chapter rv">
+        <div class="ph"><img src="images/founder.jpg" alt="創辦人專注調整製作設備" loading="lazy" style="object-position:right center"></div>
+        <div class="t">
+          <h3><span class="no">01</span>親手調整，每個細節</h3>
+          <p>創辦人總是親自站在設備旁，一個螺絲、一條鏈條地確認。哪裡鬆了、哪裡卡了，手一摸就知道。</p>
+          <p>對器具的在意，就是對產品的在意。這份專注，是品牌最早也最重要的底子。</p>
+        </div>
+      </div>
+
+      <div class="chapter flip rv">
+        <div class="ph"><img src="images/making.jpg" alt="家人一起動手秤重、分裝原料" loading="lazy"></div>
+        <div class="t">
+          <h3><span class="no">02</span>一起動手的日常</h3>
+          <p>原料一袋一袋秤重、一份一份分裝。從大人到孩子，每個人都有自己的位置，一起把事情做完。</p>
+          <p>這樣的日常很樸實，卻讓每一份產品都帶著人的溫度。</p>
+        </div>
+      </div>
+
+      <div class="chapter rv">
+        <div class="ph"><img src="images/drying-rack.jpg" alt="木框層架上一層層放置待乾燥的原料" loading="lazy"></div>
+        <div class="t">
+          <h3><span class="no">03</span>時間，是最重要的原料</h3>
+          <p>木框一層一層放上層架，靜靜等待。有些事急不來，我們願意慢慢來。</p>
+          <p>等待，是為了讓每一份原料都有足夠的時間，慢慢成為好東西。</p>
+        </div>
       </div>
     </div>
 
-    <div class="chapter flip rv">
-      <div class="ph"><img src="images/making.jpg" alt="家人一起動手秤重、分裝原料" loading="lazy"></div>
-      <div>
-        <div class="no">02</div>
-        <h3>一起動手的日常</h3>
-        <p>原料一袋一袋秤重、一份一份分裝。從大人到孩子，每個人都有自己的位置，一起把事情做完。</p>
-        <p>這樣的日常很樸實，卻讓每一份產品都帶著人的溫度。</p>
-      </div>
-    </div>
-
-    <div class="chapter rv">
-      <div class="ph"><img src="images/drying-rack.jpg" alt="木框層架上一層層放置待乾燥的原料" loading="lazy"></div>
-      <div>
-        <div class="no">03</div>
-        <h3>時間，是最重要的原料</h3>
-        <p>木框一層一層放上層架，靜靜等待。有些事急不來，我們願意慢慢來。</p>
-        <p>等待，是為了讓每一份原料都有足夠的時間，慢慢成為好東西。</p>
-      </div>
-    </div>
+    <div class="story-hint">‹ 往左滑動看更多 ›</div>
   </div>
 </section>
 
@@ -485,7 +519,7 @@ function renderGrid(){
 <script>
 (function(){
 (function(){
-  var API = "https://script.google.com/macros/s/AKfycbxFH7kpPlQGlLArYiJtH4aGtgAmSOIArH57FbUSAGwIpAumYBnPoHGCkvBsr-vNeVMm/exec";
+  var API = "https://script.google.com/macros/s/AKfycbxT9knbZeY154LRRTGXAAY0RkllvdvyBd_5XHQO-4L_H60j9Uatrec3AyYlMeIb6ORg/exec";
   var box=document.getElementById("aiBox"), log=document.getElementById("aiLog"), inp=document.getElementById("aiIn"), fab=document.getElementById("aiFab");
   var sid = "w" + Math.random().toString(36).slice(2, 12), hist = [], busy = false;
   function add(cls, t){ var d=document.createElement("div"); d.className="m "+cls; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
