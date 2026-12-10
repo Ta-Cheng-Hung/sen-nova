@@ -533,5 +533,23 @@ function renderGrid(){
   mask.addEventListener("click",function(e){ if(e.target===mask) close(); });
 })();
 </script>
+
+<!-- ===== LINE 內：關閉並回到 LINE ===== -->
+<style>
+#lineClose{display:none;position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:.9rem;font-weight:600;color:#fff;background:rgba(20,20,20,.82);box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+html.in-line #lineClose{display:block}
+</style>
+<button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回到 LINE</button>
+<script>
+(function(){
+  if(!/Line\//i.test(navigator.userAgent)) return;          // 只在 LINE 內建瀏覽器顯示
+  document.documentElement.classList.add("in-line");
+  document.getElementById("lineClose").onclick=function(){
+    try{ if(window.liff && liff.isInClient && liff.isInClient()){ liff.closeWindow(); return; } }catch(e){}   // LIFF：直接關閉視窗
+    try{ window.close(); }catch(e){}
+    setTimeout(function(){ location.href="line://nv/chat"; },300);                                            // 一般網頁：改用 LINE 指令切回聊天室
+  };
+})();
+</script>
 </body>
 </html>
