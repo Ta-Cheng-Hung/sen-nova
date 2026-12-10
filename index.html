@@ -161,7 +161,7 @@ main{padding-bottom:80px}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 /* ====== 只需要改這四個設定 ====== */
-const ORDER_API = "https://script.google.com/macros/s/AKfycbxDEGx_qLRP8AZ1oPIfbHMq2IJ4V_D3gzmGTF_LUSUpQHlNP7SzECWGWVqsm0Lnfxme/exec";             // Apps Script 網頁應用程式網址（結尾 /exec）
+const ORDER_API = "https://script.google.com/macros/s/AKfycbxRo1PRCFX8GUQZ7cxVigdNUY01g2njBsETYAUvq5_R1Cs8Oqy_XxF8F5WiDyjT-ba3/exec";             // Apps Script 網頁應用程式網址（結尾 /exec）
 const SHEET_ID = "1WORW6vhDQQtQJ4xY21_Sjmvxl3hUWg8xJyBqObPc6NQ";            // Google 試算表 ID（商品、訂單、估價單都在這一份）
 const SHEET_NAME = "商品";       // ★商品所在「分頁」的名稱，必須與試算表底部分頁名稱完全相同；欄位：id,name,price,image,link,desc
 const LIFF_ID = "https://liff.line.me/2013019796-wlssbuLD";             // LINE Developers 取得的 LIFF ID；只用網頁、不用 LINE 可留空 ""
@@ -465,8 +465,11 @@ async function initLine(){
 <!-- ===== AI 產品小幫手（Gemini）===== -->
 <style>
 .topnav .only-m{display:none}
-@media (max-width:860px){.topnav .only-m{display:inline-block}#aiFab{display:none}}
+@media (max-width:860px){.topnav .only-m{display:inline-block}}
 #aiFab{position:fixed;right:16px;bottom:16px;z-index:70;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:600;color:#fff;background:var(--accent,#2b4de0);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+#aiTip{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:70;max-width:230px;padding:10px 14px;border-radius:14px 14px 4px 14px;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:.88rem;line-height:1.5;cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s,transform .3s}
+#aiTip.show{opacity:1;transform:none;pointer-events:auto}
+@media (max-width:860px){#aiFab{padding:11px 16px;font-size:.92rem;bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
 #aiBox{position:fixed;right:16px;bottom:16px;z-index:71;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 32px));display:none;flex-direction:column;background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden}
 #aiBox.open{display:flex}
 #aiBox .ah{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line,#ddd);font-weight:700}
@@ -496,7 +499,7 @@ async function initLine(){
   var box=document.getElementById("aiBox"), log=document.getElementById("aiLog"), inp=document.getElementById("aiIn"), fab=document.getElementById("aiFab");
   var sid = "w" + Math.random().toString(36).slice(2, 12), hist = [], busy = false;
   function add(cls, t){ var d=document.createElement("div"); d.className="m "+cls; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
-  function open(){ box.classList.add("open"); fab.style.display="none"; if(!log.children.length) add("b","您好！想了解哪一項產品呢？我可以介紹特色、吃法、搭配與保存方式 🙂"); inp.focus(); }
+  function open(){ var t=document.getElementById("aiTip"); if(t) t.classList.remove("show"); box.classList.add("open"); fab.style.display="none"; if(!log.children.length) add("b","您好！想了解哪一項產品呢？我可以介紹特色、吃法、搭配與保存方式 🙂"); inp.focus(); }
   function close(){ box.classList.remove("open"); fab.style.display=""; }
   async function send(q){
     q = (q||inp.value).trim(); if(!q||busy) return; inp.value=""; busy=true;
@@ -509,6 +512,12 @@ async function initLine(){
     }catch(e){ w.textContent="連線失敗，請稍後再試。"; }
     busy=false; log.scrollTop=log.scrollHeight;
   }
+
+  // 每隔一陣子提示一次（對話框關著時），讓客人隨時想得到可以問
+  var tip=document.createElement("div"); tip.id="aiTip"; tip.textContent="👋 想知道產品怎麼吃、怎麼搭配？問問小幫手"; document.body.appendChild(tip);
+  tip.onclick=function(){ tip.classList.remove("show"); open(); };
+  function pulse(){ if(!box.classList.contains("open")){ tip.classList.add("show"); setTimeout(function(){ tip.classList.remove("show"); },7000); } }
+  setTimeout(pulse,4000); setInterval(pulse,45000);
   window.aiOpen=open; var na=document.getElementById("navAi"); if(na) na.onclick=function(e){e.preventDefault();open();};
   fab.onclick=open; document.getElementById("aiClose").onclick=close;
   document.getElementById("aiSend").onclick=function(){send();};
@@ -527,15 +536,16 @@ html.in-line #lineBar{display:block}
 <button type="button" id="lineClose" aria-label="關閉並回到 LINE">✕ 回到 LINE</button>
 <script>
 (function(){
-  // 只在手機 LINE 內開啟（LINE BOT／圖文選單／LIFF）時顯示；一般網頁版（電腦、手機瀏覽器）完全不顯示
-  try{ sessionStorage.removeItem("inLine"); }catch(e){}      // 清掉先前測試用的強制顯示記號
-  var inLine = /\bLine\//i.test(navigator.userAgent||"");
-  if(!inLine) return;
+  // 只在「從 LINE 進來」時顯示：LINE 內建瀏覽器，或由圖文選單開啟（網址帶 ?from=line，iPhone 會跳到 Safari，所以要靠這個記號）
+  // 一般網頁版（電腦、手機瀏覽器直接開網址）完全不顯示
+  var inApp = /\bLine\//i.test(navigator.userAgent||""), fromLine = false;
+  try{ sessionStorage.removeItem("inLine"); if(/[?&]from=line\b/.test(location.search)) sessionStorage.setItem("fromLine","1"); fromLine = sessionStorage.getItem("fromLine")==="1"; }catch(e){}
+  if(!inApp && !fromLine) return;
   document.documentElement.classList.add("in-line");
   function toLine(){
     try{ if(window.liff && liff.isInClient && liff.isInClient()){ liff.closeWindow(); return; } }catch(e){}   // LIFF：直接關閉視窗
-    try{ window.close(); }catch(e){}
-    setTimeout(function(){ location.href="line://nv/chat"; },300);                                            // 一般網頁：改用 LINE 指令切回聊天室
+    if(inApp){ try{ window.close(); }catch(e){} setTimeout(function(){ location.href="line://nv/chat"; },300); }  // LINE 內建瀏覽器
+    else { location.href="line://nv/chat"; }                                                                      // 外部瀏覽器（Safari／Chrome）：用 LINE 指令切回 LINE
   }
   var bar=document.createElement("button"); bar.type="button"; bar.id="lineBar"; bar.textContent="✕ 關閉，回到 LINE";
   document.body.insertBefore(bar, document.body.firstChild);
