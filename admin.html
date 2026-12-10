@@ -59,7 +59,7 @@ button{cursor:pointer}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）；只用網頁可留空 ""
-const API = "https://script.google.com/macros/s/AKfycby-WUuTtSqFlODE9kr6QrEOI93hlVxCqgcu_toHTk0k4h3jscpg8df0N8a_p7jyC6SP/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
+const API = "https://script.google.com/macros/s/AKfycbxDEGx_qLRP8AZ1oPIfbHMq2IJ4V_D3gzmGTF_LUSUpQHlNP7SzECWGWVqsm0Lnfxme/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
 </script>
 <script>
 const PAGE_VER = "2026-12-06";
@@ -217,7 +217,11 @@ function stats(box){
   panel(box, "熱銷商品（件數）", top(pm, v => v + " 件"));
   panel(box, "客戶消費排行", top(cm, v => "$" + N(v)));
 }
-$("backPage").onclick = () => { if (tab === "統計"){ tab = "訂單"; chips(); render(); } else if ((function(){ try{ return !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; }catch(e){ return false; } })()) history.back(); else location.href = "index.html"; };
+$("backPage").onclick = () => {
+  if (tab === "統計"){ tab = "訂單"; chips(); render(); return; }
+  try{ if (window.liff && liff.isInClient()){ liff.closeWindow(); return; } }catch(e){}      // LINE 內：關閉視窗回到聊天室，不使用瀏覽器上一頁
+  if ((function(){ try{ return !/Line\//i.test(navigator.userAgent) && !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; }catch(e){ return false; } })()) history.back(); else location.href = "index.html";
+};
 $("toTop").onclick = () => window.scrollTo({top:0, behavior:"smooth"});
 // LINE 內：關閉 LIFF 視窗；一般瀏覽器：登出
 $("closeWin").onclick = () => {
