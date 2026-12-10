@@ -88,28 +88,28 @@ nav a:hover{border-color:var(--gold)}
 .chapter .no{font:900 3.4rem var(--serif);color:var(--gold);opacity:.55;line-height:1}
 .chapter h3{font-size:1.55rem;margin:4px 0 12px}
 .chapter p{color:var(--sub);margin:0 0 10px}
-@media (max-width:860px){
-  #story .eyebrow,#story .sec-title,#story .lead{display:none}
-  .story-list{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 20px 16px;margin:0 -20px;scrollbar-width:none}
-  .story-list::-webkit-scrollbar{display:none}
-  .story-cover,.chapter{flex:0 0 76vw;max-width:300px;scroll-snap-align:center;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:0;display:flex;flex-direction:column}
-  .story-cover{position:relative;isolation:isolate;background:#2f4a3a url("images/story-house.jpg") center/cover no-repeat;color:#fff;justify-content:center;align-items:center;text-align:center;padding:28px 22px;min-height:380px}
-  .story-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(47,74,58,.82),rgba(34,56,43,.90));z-index:-1}
-  .story-cover .ic{width:62px;height:62px;margin-bottom:14px}
-  .story-cover h3{font:900 1.8rem var(--serif);letter-spacing:.08em}
-  .story-cover .tag{font-size:.82rem;letter-spacing:.12em;opacity:.88;margin:8px 0 16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.28);width:100%}
-  .story-cover p{font-size:.92rem;line-height:1.75;opacity:.95;margin:0}
-  .chapter{background:var(--card);border:1px solid var(--line);gap:0;align-items:stretch}
-  .chapter.flip .ph{order:0}
-  .ph::before{display:none}
-  .ph img{border-radius:0;box-shadow:none;aspect-ratio:16/10}
-  .chapter .t{padding:16px 18px 20px;flex:1;display:flex;flex-direction:column}
-  .chapter .no{font-size:1.25rem;color:var(--wood);opacity:1;margin-right:6px}
-  .chapter h3{font-size:1.15rem;margin:0 0 8px;display:flex;align-items:baseline}
-  .chapter p{font-size:.88rem;line-height:1.65;margin:0 0 6px}
-  .chapter p:last-child{margin-bottom:0}
-  .story-hint{display:block;text-align:center;font-size:.82rem;color:var(--sub);letter-spacing:.1em;margin-top:4px}
-}
+@media (max-width:860px){.chapter{grid-template-columns:1fr;gap:28px;margin-bottom:60px}.chapter.flip .ph{order:0}}
+html.in-line #story .eyebrow,html.in-line #story .sec-title,html.in-line #story .lead{display:none}
+html.in-line .story-list{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 20px 16px;margin:0 -20px;scrollbar-width:none}
+html.in-line .story-list::-webkit-scrollbar{display:none}
+html.in-line .story-cover,html.in-line .chapter{flex:0 0 76vw;max-width:300px;scroll-snap-align:center;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:0;display:flex;flex-direction:column}
+html.in-line .story-cover{position:relative;isolation:isolate;background:#2f4a3a url("images/story-house.jpg") center/cover no-repeat;color:#fff;justify-content:center;align-items:center;text-align:center;padding:28px 22px;min-height:380px}
+html.in-line .story-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(47,74,58,.82),rgba(34,56,43,.90));z-index:-1}
+html.in-line .story-cover .ic{width:62px;height:62px;margin-bottom:14px}
+html.in-line .story-cover h3{font:900 1.8rem var(--serif);letter-spacing:.08em}
+html.in-line .story-cover .tag{font-size:.82rem;letter-spacing:.12em;opacity:.88;margin:8px 0 16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.28);width:100%}
+html.in-line .story-cover p{font-size:.92rem;line-height:1.75;opacity:.95;margin:0}
+html.in-line .chapter{background:var(--card);border:1px solid var(--line);gap:0;align-items:stretch}
+html.in-line .chapter.flip .ph{order:0}
+html.in-line .ph{width:100%;height:165px;overflow:hidden;flex:none}
+html.in-line .ph::before{display:none}
+html.in-line .ph img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0;box-shadow:none}
+html.in-line .chapter .t{padding:16px 18px 20px;flex:1;display:flex;flex-direction:column}
+html.in-line .chapter .no{font-size:1.25rem;color:var(--wood);opacity:1;margin-right:6px}
+html.in-line .chapter h3{font-size:1.15rem;margin:0 0 8px;display:flex;align-items:baseline}
+html.in-line .chapter p{font-size:.88rem;line-height:1.65;margin:0 0 6px}
+html.in-line .chapter p:last-child{margin-bottom:0}
+html.in-line .story-hint{display:block;text-align:center;font-size:.82rem;color:var(--sub);letter-spacing:.1em;margin-top:4px}
 
 /* 時間橫幅 */
 .banner{position:relative;color:#fff;text-align:center;padding:110px 0;background:#2a1d12 center/cover no-repeat;isolation:isolate}
