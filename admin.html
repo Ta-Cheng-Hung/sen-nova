@@ -48,7 +48,7 @@ button{cursor:pointer}
   <div class="topnav" aria-label="上方選單"><button type="button" id="backPage">← 返回上一頁</button><a href="index.html">🛍 線上商店</a><a href="home.html">🏠 品牌首頁</a><button type="button" id="toTop">↑ 回頂端</button></div>
   <div class="hd"><h1>訂單管理 <small id="ver" style="font-size:.7rem;color:var(--sub);font-weight:400"></small></h1><button class="chip" id="closeWin">登出</button></div>
   <div style="font-size:.8rem;color:var(--sub);margin:-4px 0 10px">出貨時間：收到付款後三天內（遇例假日延後）</div>
-  <div id="login" class="bar"><input id="api" placeholder="Apps Script 網址（只需輸入一次）" hidden style="flex-basis:100%"><input id="key" type="password" placeholder="管理密碼" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="chip" id="eye" type="button">顯示</button><button class="chip" id="go">登入</button></div>
+  <div id="login" class="bar"><input id="" placeholder="Apps Script 網址（只需輸入一次）" hidden style="flex-basis:100%"><input id="key" type="password" placeholder="管理密碼" autoctalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="chip" id="eye" type="button">顯示</button><button class="chip" id="go">登入</button></div>
   <div id="app" hidden>
     <div class="bar" id="chips"></div>
     <div class="bar" id="cchips"></div>
@@ -59,7 +59,7 @@ button{cursor:pointer}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const ADMIN_LIFF_ID = "2012853924-Ltpi0bQm";   // 管理後台專用 LIFF ID（LINE Developers 建立，Endpoint 指向本頁）；只用網頁可留空 ""
-const API = "https://script.google.com/macros/s/AKfycbwM0HbOlBObXHcPvt7sKh0MrhgFEZ3HJpX7rF6f9e_RJm0GZG8CJ6ovt7LIeQlWJMnh/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
+const API = "https://script.google.com/macros/s/AKfycbxeaJbQR1pyCSnEkAgYT225lBnJqW4q2_yspSFmKlvQrn2GrOJlPte6V1tAausJ_ofH/exec";   // ← 只換引號裡的網址，前面的 const API 不要刪
 </script>
 <script>
 const PAGE_VER = "2026-12-06";
