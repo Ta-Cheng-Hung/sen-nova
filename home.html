@@ -77,7 +77,7 @@ nav a:hover{border-color:var(--gold)}
 
 /* 品牌故事 */
 .story-bg{background:var(--soft)}
-.story-cover,.story-hint{display:none}
+.story-hint{display:none;text-align:center;font-size:.82rem;color:var(--sub);letter-spacing:.1em;margin-top:4px}
 .chapter{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:84px}
 .chapter:last-child{margin-bottom:0}
 .chapter.flip .ph{order:2}
@@ -90,18 +90,39 @@ nav a:hover{border-color:var(--gold)}
 .chapter p{color:var(--sub);margin:0 0 10px}
 @media (max-width:860px){.chapter{grid-template-columns:1fr;gap:28px;margin-bottom:60px}.chapter.flip .ph{order:0}}
 
-/* 僅在 LINE 內（html.in-line）且為手機螢幕（<=860px）時，品牌故事改為橫向滑動卡片 */
+/* 信念／品牌故事 的圖片海報 */
+#belief{padding-top:24px}
+.poster{margin:0}
+.poster a{display:block;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:var(--soft);cursor:zoom-in;line-height:0}
+.poster img{width:101.2%;max-width:none;height:auto;display:block}   /* 略放大並由外框裁掉右緣，去除圖檔本身的深色細線 */
+.belief-poster{max-width:440px;margin:0 auto 70px}
+.belief-intro{max-width:46rem;margin:0 auto 70px;text-align:center}
+.poster-list{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:start}
+.poster-list .poster a{aspect-ratio:.73}
+.poster-list .poster img{height:100%;object-fit:cover}
+#zoomMask{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
+#zoomMask[hidden]{display:none}
+#zoomMask img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;clip-path:inset(0 .6% 0 0)}
+#zoomMask .x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1.3rem;cursor:pointer}
 @media (max-width:860px){
-  html.in-line #story .eyebrow,html.in-line #story .sec-title,html.in-line #story .lead{display:none !important}
+  .belief-poster{margin-bottom:50px}
+  .belief-intro{margin-bottom:50px}
+  /* 品牌故事：手機（網頁與 LINE）都改為橫向滑動 */
+  .poster-list{display:flex;flex-direction:row;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 20px 16px;margin:0 -20px;scrollbar-width:none}
+  .poster-list::-webkit-scrollbar{display:none}
+  .poster-list .poster{flex:0 0 78vw;max-width:340px;scroll-snap-align:center}
+  #story .story-hint{display:block}
+}
+
+/* 僅在 LINE 內（html.in-line）且為手機螢幕（<=860px）時，信念的海報與 01~03 改為橫向滑動卡片 */
+@media (max-width:860px){
+  html.in-line #belief,html.in-line #story{padding:40px 0}
+  html.in-line #belief .eyebrow,html.in-line #belief .lead,html.in-line #story .eyebrow,html.in-line #story .lead{display:none !important}
+  html.in-line #belief .sec-title,html.in-line #story .sec-title{font-size:1.4rem;margin-bottom:14px}
   html.in-line .story-list{display:flex !important;flex-direction:row !important;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 20px 16px;margin:0 -20px;scrollbar-width:none}
   html.in-line .story-list::-webkit-scrollbar{display:none}
-  html.in-line .story-cover,html.in-line .chapter{flex:0 0 74vw !important;width:74vw !important;max-width:280px !important;scroll-snap-align:center;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:0 !important;display:flex !important;flex-direction:column !important}
-  html.in-line .story-cover{position:relative;isolation:isolate;background:#2f4a3a url("images/story-house.jpg") center/cover no-repeat;color:#fff;justify-content:center;align-items:center;text-align:center;padding:26px 20px;min-height:360px}
-  html.in-line .story-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(47,74,58,.80),rgba(34,56,43,.90));z-index:-1}
-  html.in-line .story-cover .ic{width:60px;height:60px;margin-bottom:14px}
-  html.in-line .story-cover h3{font:900 1.75rem var(--serif);letter-spacing:.08em}
-  html.in-line .story-cover .tag{font-size:.82rem;letter-spacing:.12em;opacity:.88;margin:8px 0 16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.28);width:100%}
-  html.in-line .story-cover p{font-size:.92rem;line-height:1.75;opacity:.95;margin:0}
+  html.in-line .belief-poster{flex:0 0 74vw !important;width:74vw !important;max-width:280px !important;margin:0 !important;align-self:flex-start;scroll-snap-align:center}
+  html.in-line .chapter{flex:0 0 74vw !important;width:74vw !important;max-width:280px !important;scroll-snap-align:center;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:0 !important;display:flex !important;flex-direction:column !important}
   html.in-line .chapter{background:var(--card);border:1px solid var(--line);gap:0 !important;align-items:stretch !important}
   html.in-line .chapter.flip .ph{order:0 !important}
   html.in-line .ph{width:100% !important;height:150px !important;max-height:150px !important;overflow:hidden !important;flex:none !important}
@@ -112,7 +133,7 @@ nav a:hover{border-color:var(--gold)}
   html.in-line .chapter h3{font-size:1.12rem;margin:0 0 8px;display:flex;align-items:baseline}
   html.in-line .chapter p{font-size:.86rem;line-height:1.6;margin:0 0 6px}
   html.in-line .chapter p:last-child{margin-bottom:0}
-  html.in-line .story-hint{display:block !important;text-align:center;font-size:.82rem;color:var(--sub);letter-spacing:.1em;margin-top:4px}
+  html.in-line .story-hint{display:block !important}
 }
 
 /* 時間橫幅 */
@@ -192,6 +213,7 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
     <a class="logo" href="#top">千早有限公司<small>南投埔里</small></a>
     <nav id="nav" aria-label="主選單">
       <ul>
+        <li><a href="#belief">信念</a></li>
         <li><a href="#story">品牌故事</a></li>
         <li><a href="#products">產品與購買</a></li>
         <li><a href="#howto">訂購流程</a></li>
@@ -231,24 +253,17 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
   </div>
 </div>
 
-<!-- ===== 品牌故事（文字可直接修改） ===== -->
-<section id="story" class="story-bg">
+<!-- ===== 信念（海報＋原本的 01~03；文字可直接修改） ===== -->
+<section id="belief">
   <div class="wrap">
-    <div class="eyebrow">OUR STORY</div>
-    <h2 class="sec-title">品牌故事</h2>
-    <p class="lead" style="max-width:46rem">一切，從這片山間的老屋開始。老樹的枝枒伸過屋簷，碎石小徑通向一間間簡單的工作房——那是我們起家的地方，也是品牌名字的由來。在山裡，日子過得慢，東西才做得扎實。</p>
+    <div class="eyebrow">OUR BELIEF</div>
+    <h2 class="sec-title">信念</h2>
+    <p class="lead" style="max-width:46rem">以科學為根，以傳統為引。我們相信，時間自有其完美。</p>
 
     <div class="story-list">
-      <div class="story-cover">
-        <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10 30L32 12L54 30"/>
-          <path d="M16 26V52H48V26"/>
-          <rect x="27" y="38" width="10" height="14" fill="currentColor" stroke="none"/>
-        </svg>
-        <h3>品牌故事</h3>
-        <div class="tag">品牌故事 ｜ 千早有限公司</div>
-        <p>一切，從這片山間的老屋開始。<br>在山裡，日子過得慢，東西才做得扎實。</p>
-      </div>
+      <figure class="poster belief-poster rv"><a href="https://ta-cheng-hung.github.io/sen-nova/images/story/%E4%BF%A1%E5%BF%B5.jpg" data-zoom aria-label="放大圖片"><img src="https://ta-cheng-hung.github.io/sen-nova/images/story/%E4%BF%A1%E5%BF%B5.jpg" alt="我們的信念：01 千年智慧、02 新生之始、03 長久之道" width="494" height="668" loading="lazy"></a></figure>
+
+      <p class="lead belief-intro">一切，從這片山間的老屋開始。老樹的枝枒伸過屋簷，碎石小徑通向一間間簡單的工作房——那是我們起家的地方，也是品牌名字的由來。在山裡，日子過得慢，東西才做得扎實。</p>
 
       <div class="chapter rv">
         <div class="ph"><img src="images/founder.jpg" alt="創辦人專注調整製作設備" loading="lazy" style="object-position:right center"></div>
@@ -276,6 +291,23 @@ footer small{display:block;opacity:.7;width:100%;line-height:1.7}
           <p>等待，是為了讓每一份原料都有足夠的時間，慢慢成為好東西。</p>
         </div>
       </div>
+    </div>
+
+    <div class="story-hint">‹ 往左滑動看更多 ›</div>
+  </div>
+</section>
+
+<!-- ===== 品牌故事（三張圖片；點圖可放大） ===== -->
+<section id="story" class="story-bg">
+  <div class="wrap">
+    <div class="eyebrow">BRAND STORY</div>
+    <h2 class="sec-title">品牌故事</h2>
+    <p class="lead">古老發酵智慧與嶄新起點的交會——根植於台灣，延伸至長久的健康之道。</p>
+
+    <div class="poster-list">
+      <figure class="poster rv"><a href="https://ta-cheng-hung.github.io/sen-nova/images/story/%E5%93%81%E7%89%8C%E6%95%85%E4%BA%8B1.jpg" data-zoom aria-label="放大圖片"><img src="https://ta-cheng-hung.github.io/sen-nova/images/story/%E5%93%81%E7%89%8C%E6%95%85%E4%BA%8B1.jpg" alt="品牌故事：千早・新・始，古老發酵智慧與嶄新起點的交會" width="477" height="660" loading="lazy"></a></figure>
+      <figure class="poster rv"><a href="https://ta-cheng-hung.github.io/sen-nova/images/story/%E5%93%81%E7%89%8C%E6%95%85%E4%BA%8B2.jpg" data-zoom aria-label="放大圖片"><img src="https://ta-cheng-hung.github.io/sen-nova/images/story/%E5%93%81%E7%89%8C%E6%95%85%E4%BA%8B2.jpg" alt="品牌故事：千早，千次晨光。「千」象徵長久與時間的積累，「早」象徵清晨初光與新生的開始" width="488" height="660" loading="lazy"></a></figure>
+      <figure class="poster rv"><a href="https://ta-cheng-hung.github.io/sen-nova/images/story/%E5%93%81%E7%89%8C%E6%95%85%E4%BA%8B3.jpg" data-zoom aria-label="放大圖片"><img src="https://ta-cheng-hung.github.io/sen-nova/images/story/%E5%93%81%E7%89%8C%E6%95%85%E4%BA%8B3.jpg" alt="品牌故事：一個人的堅持，解開了一個祕密。母子二人，帶著科學的精準與傳統的靈魂，立志將它帶向世界" width="490" height="668" loading="lazy"></a></figure>
     </div>
 
     <div class="story-hint">‹ 往左滑動看更多 ›</div>
@@ -587,6 +619,20 @@ function renderGrid(){
   document.getElementById("admGo").onclick=go;
   key.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); go(); } });
   mask.addEventListener("click",function(e){ if(e.target===mask) close(); });
+})();
+</script>
+
+<!-- ===== 圖片放大檢視（信念／品牌故事海報） ===== -->
+<div id="zoomMask" role="dialog" aria-label="圖片放大檢視" hidden><button type="button" class="x" aria-label="關閉">✕</button><img alt=""></div>
+<script>
+(function(){
+  var m=document.getElementById("zoomMask"), im=m.querySelector("img");
+  function close(){ m.hidden=true; im.removeAttribute("src"); document.body.style.overflow=""; }
+  document.querySelectorAll("a[data-zoom]").forEach(function(a){
+    a.addEventListener("click",function(e){ e.preventDefault(); im.src=a.href; im.alt=a.querySelector("img").alt; m.hidden=false; document.body.style.overflow="hidden"; });
+  });
+  m.addEventListener("click",close);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!m.hidden) close(); });
 })();
 </script>
 
